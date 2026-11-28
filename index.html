@@ -4008,6 +4008,7 @@ function buildPapan(){
     var listEl=document.getElementById('p100-list'); if(!listEl) return;
     listEl.className='train-list view-board';
     if(!rows.length){
+      try{ if(!window.__p100Feed) window.__p100Feed={sig:'', ctx:'', rendered:0, total:0, rows:[], observer:null, bound:false, loading:false}; var _ef=window.__p100Feed; var _es=''; try{ var _ei=document.querySelector('input[placeholder*="Cari nomor"]'); if(_ei) _es=(_ei.value||'').trim(); }catch(e){} var _eg='all'; try{ _eg=localStorage.getItem('sbyGubengFilter_lastSGU')||localStorage.getItem('sbyGubengFilter')||'all'; }catch(e){} var _est='ALL'; try{ _est=localStorage.getItem('sbySelectedStation')||localStorage.getItem('sbyStation')||'ALL'; }catch(e){} _ef.rows=[]; _ef.total=0; _ef.rendered=0; _ef.ctx=(on?'on':'off')+'|'+_est+'|'+_es+'|'+_eg; _ef.sig=''; }catch(e){}
       var totalP100 = 17;
       try {
         var activeCardP100 = document.querySelector('button.station-card.is-active');
@@ -5561,7 +5562,7 @@ try{
     }
     return null;
   }
-  function selectStation(code, force){ window._sbyStationClickedAt = Date.now(); var orig = findOriginalCard(code);
+  function selectStation(code, force){ window._sbyStationClickedAt = Date.now(); try{ var _ph=document.getElementById('papan-100'); if(_ph) _ph.classList.remove('p100-show-scroll-hint'); }catch(e){} var orig = findOriginalCard(code);
 
     var origActive = !!(orig && orig.classList.contains('is-active'));
     var targetOn = force ? true : !origActive;
@@ -7557,6 +7558,7 @@ try{
       return hint;
     }catch(e){ return null; }
   }
+  var hintConfirm = 0;
   function updateHint(){
     try{
       var papan = document.getElementById('papan-100');
@@ -7564,12 +7566,15 @@ try{
       if(!papan || !list) return;
       var hint = ensureHint();
       if(!hint) return;
+      try{ var _curCtx=''; var _onH=true; var _fbH=document.getElementById('p100-filter'); if(_fbH){ if(_fbH.className.indexOf('is-on')!==-1) _onH=true; else if(_fbH.className.indexOf('is-off')!==-1) _onH=false; } var _stH='ALL'; try{ _stH=localStorage.getItem('sbySelectedStation')||localStorage.getItem('sbyStation')||'ALL'; }catch(e){} var _srH=''; try{ var _siH=document.querySelector('input[placeholder*="Cari nomor"]'); if(_siH) _srH=(_siH.value||'').trim(); }catch(e){} var _gbH='all'; try{ _gbH=localStorage.getItem('sbyGubengFilter_lastSGU')||localStorage.getItem('sbyGubengFilter')||'all'; }catch(e){} _curCtx=(_onH?'on':'off')+'|'+_stH+'|'+_srH+'|'+_gbH; if(window.__p100Feed && window.__p100Feed.ctx && window.__p100Feed.ctx!==_curCtx){ hintConfirm=0; papan.classList.remove('p100-show-scroll-hint'); return; } }catch(e){}
       var maxScroll = list.scrollHeight - list.clientHeight;
       if(maxScroll <= 1){
+        hintConfirm=0;
         papan.classList.remove('p100-show-scroll-hint');
         return;
       }
       if(list.scrollTop >= maxScroll - 2){
+        hintConfirm=0;
         papan.classList.remove('p100-show-scroll-hint');
         return;
       }
@@ -7619,12 +7624,15 @@ try{
         if(notRendered < 0) notRendered = 0;
         remaining = belowCount + notRendered;
         if(remaining <= 0){
+          hintConfirm=0;
           papan.classList.remove('p100-show-scroll-hint');
           return;
         }
       }catch(e){
         remaining = Math.max(1, Math.ceil((maxScroll - list.scrollTop) / 92));
       }
+      if(!papan.classList.contains('p100-show-scroll-hint')){ if(hintConfirm!==remaining){ hintConfirm=remaining; requestAnimationFrame(updateHint); return; } }
+      hintConfirm=0;
       var txt = document.getElementById('p100-scroll-hint-text');
       if(txt) txt.textContent = 'Scroll \u2022 ' + remaining + ' kereta lagi';
       papan.classList.add('p100-show-scroll-hint');
@@ -7985,8 +7993,7 @@ try{
       if(b) b.classList.remove('is-peeked');
     }catch(e){}
   }
-  function forceShowExit(){
-    if(!isPWA()) return;
+  function forceShowExit(){ if(!isExitVisible()) return;
     window._sbyTourOnExitStep = true;
     if(forcedExitPeek) return;
     try{
@@ -8386,10 +8393,10 @@ try{
     if(el.closest && el.closest('#papan-kedatangan')){ scrollPageToEl(el, 'start'); return; }
     try{ el.scrollIntoView({block:'start', inline:'nearest', behavior:'auto'}); }catch(e){ try{ el.scrollIntoView(true); }catch(e2){} }
   }
-  function isPWA(){ try{ if(typeof window.__sbyIsPWA === 'function') return !!window.__sbyIsPWA(); }catch(e){} try{ return document.documentElement.classList.contains('is-pwa'); }catch(e){} return false; }
+  function isPWA(){ try{ if(typeof window.__sbyIsPWA === 'function') return !!window.__sbyIsPWA(); }catch(e){} try{ return document.documentElement.classList.contains('is-pwa'); }catch(e){} return false; } function isExitVisible(){ var b = document.getElementById('btn-exit-pwa'); if(!b) return false; var cs = null; try{ cs = window.getComputedStyle(b); }catch(e){ return false; } if(!cs || cs.display === 'none' || cs.visibility === 'hidden') return false; var r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; }
   function stepId(i){ return steps[i] ? steps[i].id : ''; }
   function curId(){ return stepId(current); }
-  function buildSteps(){ return allSteps.filter(function(s){ return s.id !== 'exit' || isPWA(); }); }
+  function buildSteps(){ return allSteps.filter(function(s){ return s.id !== 'exit' || isExitVisible(); }); }
   var allSteps = [
     {
       id:'filter',
