@@ -1,12 +1,12 @@
 /* sw.js — Papan Kedatangan, offline 100% */
-var CACHE = 'papan-kedatangan-v51';
+var CACHE = 'papan-kedatangan-v52';
 var FILES = [
   './',
   './index.html',
   './manifest.json',
   './PlusJakartaSans-Regular.ttf',
-  './Roboto-Regular.ttf',
-  './Roboto-Black.ttf',
+  './Inter-Regular.ttf',
+  './Inter-ExtraBold.ttf',
 ];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); }).then(function(){ return self.skipWaiting(); }));
