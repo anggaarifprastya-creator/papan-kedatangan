@@ -5625,22 +5625,17 @@ try{
       var stretchW = w + 48; 
       var scale = stretchW / w;
       if(animate === false){
-        ind.style.transition = ''; // pakai transition CSS .45s saat digeser
+        ind._animGen = (ind._animGen || 0) + 1;
+        clearTimeout(ind._shrinkT); clearTimeout(ind._stretchT); clearTimeout(ind._correctClearT); clearTimeout(ind._t);
+        indicatorAnimating = false;
+        ind.style.transition = '';
         ind.style.width = w + 'px';
         ind.style.transformOrigin = 'left';
         ind.style.transform = 'translateX(' + x + 'px) scaleX(1)';
         ind._lastX = x;
         ind._pendingX = x;
       } else {
-        if(ind._pendingX === x && indicatorAnimating){
-          try{
-            var _trS = ind.style.transform || '';
-            var _mS = _trS.match(/translateX\((-?\d+(?:\.\d+)?)px\)/);
-            var _curS = _mS ? parseFloat(_mS[1]) : null;
-            var _scS = 1; var _mScS = _trS.match(/scaleX\((-?\d+(?:\.\d+)?)\)/); if(_mScS) _scS = parseFloat(_mScS[1]);
-            if(_curS !== null && Math.abs(_curS - x) < 2 && Math.abs(_scS - 1) < 0.05) return;
-          }catch(e){ return; }
-        }
+        if(ind._pendingX === x && indicatorAnimating && ind.style.width === w + 'px') return;
         ind._pendingX = x;
         if(ind._stationAutoCancelled) ind._stationAutoCancelled.cancelled = true;
         if(ind._autoRaf) cancelAnimationFrame(ind._autoRaf);
@@ -6119,6 +6114,8 @@ try{
       else if(aRight > vRight) target = aRight - track.clientWidth + 6;
       target = Math.max(0, Math.min(Math.max(0, track.scrollWidth - track.clientWidth), target));
       track.scrollLeft = target;
+      requestAnimationFrame(function(){ try{ updateIndicator(false); }catch(e){} });
+      setTimeout(function(){ try{ updateIndicator(false); }catch(e){} }, 700);
     }catch(e){}
   }
   function applyVisibility(){
@@ -6379,7 +6376,25 @@ try{
             indicatorAnimating = false;
             autoSwipeLock = false;
             try{ clearTimeout(autoSwipeLockTimer); }catch(e){}
-            try{ if(_indS){ var _mS = (_indS.style.transform || '').match(/translateX\((-?\d+(?:\.\d+)?)px\)/); if(_mS) _indS._lastX = parseFloat(_mS[1]); } }catch(e){}
+            try{
+              if(_indS){
+                _indS._animGen = (_indS._animGen || 0) + 1;
+                clearTimeout(_indS._shrinkT); clearTimeout(_indS._stretchT); clearTimeout(_indS._clearTransT); clearTimeout(_indS._correctClearT); clearTimeout(_indS._t); clearTimeout(indicatorCorrectTimer);
+                _indS.classList.remove('shrink-fast');
+                var _ac = getStationFocusCard();
+                if(_ac && _trS){
+                  var _fx = _ac.offsetLeft - _trS.scrollLeft - 3;
+                  _indS.style.opacity = '1';
+                  _indS.style.transition = '';
+                  _indS.style.width = (_ac.offsetWidth + 6) + 'px';
+                  _indS.style.transformOrigin = 'left';
+                  _indS.style.transform = 'translateX(' + _fx + 'px) scaleX(1)';
+                  _indS._lastX = _fx; _indS._pendingX = _fx;
+                } else if(!_ac){
+                  _indS.style.opacity = '0';
+                }
+              }
+            }catch(e){}
           }catch(e){}
         }
         function _onStTouchStart(e){ _stationTouching = true; try{ if(e && e.touches && e.touches.length) _stDownX = e.touches[0].clientX; else if(e && typeof e.clientX === 'number') _stDownX = e.clientX; }catch(e2){} _cancelStationAuto(); }
@@ -6410,15 +6425,23 @@ try{
         updateIndicatorThrottled();
       }, {passive:true});
       var scrollEndTimer = null;
+      var _stasiunScrollEndTries = 0;
+      var _stasiunScrollEnd = function(){
+        if(autoSwipeLock){
+          if(_stasiunScrollEndTries >= 8) return;
+          _stasiunScrollEndTries++;
+          scrollEndTimer = setTimeout(_stasiunScrollEnd, 150);
+          return;
+        }
+        _stasiunScrollEndTries = 0;
+        var ind = document.getElementById('sby-stasiun-indicator');
+        if(ind) ind.style.transition = '';
+        updateIndicator(false);
+      };
       track.addEventListener('scroll', function(){
-        if(autoSwipeLock) return;
+        if(autoSwipeLock){ clearTimeout(scrollEndTimer); scrollEndTimer = setTimeout(_stasiunScrollEnd, 150); return; }
         clearTimeout(scrollEndTimer);
-        scrollEndTimer = setTimeout(function(){
-          if(autoSwipeLock) return;
-          var ind = document.getElementById('sby-stasiun-indicator');
-          if(ind) ind.style.transition = '';
-          updateIndicator(false);
-        }, 120);
+        scrollEndTimer = setTimeout(_stasiunScrollEnd, 120);
       }, {passive:true});
     }
 

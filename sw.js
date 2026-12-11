@@ -1,6 +1,6 @@
 // Papan Kedatangan - Service Worker auto-update
 // Ganti CACHE ini tiap update index.html, misal v-8des2026 -> v-9des2026
-const CACHE = 'papan-kedatangan-v-11des2026';
+const CACHE = 'papan-kedatangan-v-11des2026.1';
 const FILES = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
