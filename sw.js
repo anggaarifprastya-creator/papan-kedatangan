@@ -1,6 +1,6 @@
 // Papan Kedatangan - Service Worker auto-update
-// Ganti CACHE ini tiap update index.html, misal v-8des2026 -> v-9des2026
-const CACHE = 'papan-kedatangan-v-17des2026';
+// Ganti CACHE ini tiap update index.html, misal v-16des2026 -> v-17des2026
+const CACHE = 'papan-kedatangan-v-17des2026-fix10';
 const FILES = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
@@ -18,8 +18,12 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  // Halaman utama: network-first, biar kalau online langsung dapat yang baru, kalau offline baru pakai cache
-  if (req.mode === 'navigate' || (req.method === 'GET' && req.url.includes('index.html'))) {
+  if (req.url.includes('sby-time')) {
+    e.respondWith(fetch(req));
+    return;
+  }
+  // Halaman utama + manifest: network-first, biar kalau online langsung dapat yang baru, kalau offline baru pakai cache
+  if (req.mode === 'navigate' || (req.method === 'GET' && (req.url.includes('index.html') || req.url.includes('manifest.json')))) {
     e.respondWith(
       fetch(req).then((res) => {
         const copy = res.clone();
