@@ -2489,8 +2489,133 @@ html:not(#__sby) #pilih-stasiun .station-chain-wrap{flex:1 1 auto;min-height:0;o
 
 
 
+<style>
+html.sby-no-flex-gap .flex.flex-col.gap-\[29px\] > * { margin-bottom: 29px; }
+html.sby-no-flex-gap .flex.flex-col.gap-\[12px\] > * { margin-bottom: 12px; }
+html.sby-no-flex-gap .flex.flex-col.gap-\[8px\] > * { margin-bottom: 8px; }
+html.sby-no-flex-gap .flex.flex-col.gap-\[1px\] > * { margin-bottom: 1px; }
+html.sby-no-flex-gap .flex.flex-col.gap-4 > * { margin-bottom: 16px; }
+html.sby-no-flex-gap .flex.flex-col.gap-\[29px\] > *:last-child,
+html.sby-no-flex-gap .flex.flex-col.gap-\[12px\] > *:last-child,
+html.sby-no-flex-gap .flex.flex-col.gap-\[8px\] > *:last-child,
+html.sby-no-flex-gap .flex.flex-col.gap-\[1px\] > *:last-child,
+html.sby-no-flex-gap .flex.flex-col.gap-4 > *:last-child { margin-bottom: 0; }
+html.sby-no-flex-gap .flex.gap-1 > *,
+html.sby-no-flex-gap .inline-flex.gap-1 > * { margin-right: 4px; }
+html.sby-no-flex-gap .flex.gap-1\.5 > *,
+html.sby-no-flex-gap .inline-flex.gap-1\.5 > *,
+html.sby-no-flex-gap .flex.gap-\[6px\] > *,
+html.sby-no-flex-gap .flex.gap-x-1\.5 > * { margin-right: 6px; }
+html.sby-no-flex-gap .flex.gap-2 > *,
+html.sby-no-flex-gap .inline-flex.gap-2 > * { margin-right: 8px; }
+html.sby-no-flex-gap .flex.gap-3 > * { margin-right: 12px; }
+html.sby-no-flex-gap .flex.gap-x-4 > * { margin-right: 16px; }
+html.sby-no-flex-gap .flex.gap-1 > *:last-child,
+html.sby-no-flex-gap .inline-flex.gap-1 > *:last-child,
+html.sby-no-flex-gap .flex.gap-1\.5 > *:last-child,
+html.sby-no-flex-gap .inline-flex.gap-1\.5 > *:last-child,
+html.sby-no-flex-gap .flex.gap-\[6px\] > *:last-child,
+html.sby-no-flex-gap .flex.gap-x-1\.5 > *:last-child,
+html.sby-no-flex-gap .flex.gap-2 > *:last-child,
+html.sby-no-flex-gap .inline-flex.gap-2 > *:last-child,
+html.sby-no-flex-gap .flex.gap-3 > *:last-child,
+html.sby-no-flex-gap .flex.gap-x-4 > *:last-child { margin-right: 0; }
+html.sby-no-flex-gap .flex.flex-wrap.gap-2 { margin-bottom: -8px; }
+html.sby-no-flex-gap .flex.flex-wrap.gap-2 > * { margin-bottom: 8px; }
+html.sby-no-flex-gap .flex.flex-wrap.gap-x-1\.5 { margin-bottom: -4px; }
+html.sby-no-flex-gap .flex.flex-wrap.gap-x-1\.5 > * { margin-bottom: 4px; }
+html.sby-no-flex-gap .flex.flex-wrap.gap-x-4 { margin-bottom: -8px; }
+html.sby-no-flex-gap .flex.flex-wrap.gap-x-4 > * { margin-bottom: 8px; }
+@media (max-width: 640px) {
+  html.sby-no-flex-gap main .flex.gap-3 > * { margin-right: 8px; }
+  html.sby-no-flex-gap main .flex.gap-3 > *:last-child { margin-right: 0; }
+}
+@media (min-width: 640px) {
+  html.sby-no-flex-gap .flex.sm\:flex-row.gap-4 > * { margin-bottom: 0; margin-right: 24px; }
+  html.sby-no-flex-gap .flex.sm\:flex-row.gap-4 > *:last-child { margin-right: 0; }
+}
+html.sby-no-flex-gap #floating-actions > *,
+html.sby-no-flex-gap #fab-actions-group > * { margin-bottom: 12px; }
+html.sby-no-flex-gap #floating-actions > *:last-child,
+html.sby-no-flex-gap #fab-actions-group > *:last-child { margin-bottom: 0; }
+html.sby-no-flex-gap #floating-actions button > * { margin-right: 8px; }
+html.sby-no-flex-gap #floating-actions button > *:last-child { margin-right: 0; }
+@media (orientation: landscape) {
+  html.sby-no-flex-gap #floating-actions > *,
+  html.sby-no-flex-gap #fab-actions-group > * { margin-bottom: 8px; }
+  html.sby-no-flex-gap #floating-actions > *:last-child,
+  html.sby-no-flex-gap #fab-actions-group > *:last-child { margin-bottom: 0; }
+  html.sby-no-flex-gap #floating-actions button > * { margin-right: 6px; }
+  html.sby-no-flex-gap #floating-actions button > *:last-child { margin-right: 0; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  html.sby-no-flex-gap #floating-actions > *,
+  html.sby-no-flex-gap #fab-actions-group > * { margin-bottom: 6px; }
+  html.sby-no-flex-gap #floating-actions > *:last-child,
+  html.sby-no-flex-gap #fab-actions-group > *:last-child { margin-bottom: 0; }
+  html.sby-no-flex-gap #floating-actions button > * { margin-right: 5px; }
+  html.sby-no-flex-gap #floating-actions button > *:last-child { margin-right: 0; }
+}
+html.sby-no-flex-gap .theme-toggle-floating > *,
+html.sby-no-flex-gap #papan-100 .filter-pill > *,
+html.sby-no-flex-gap #papan-100 #p100-scroll-hint > *,
+html.sby-no-flex-gap #sby-clock-clone > *,
+html.sby-no-flex-gap .auto-scroll-desc > * { margin-right: 6px; }
+html.sby-no-flex-gap #btn-exit-pwa > *,
+html.sby-no-flex-gap #papan-100 .filter-bottom > *,
+html.sby-no-flex-gap #papan-100 .gubeng-filter > *,
+html.sby-no-flex-gap #papan-100 .p100-filter-row > *,
+html.sby-no-flex-gap #papan-100 .p100-pill-urut > *,
+html.sby-no-flex-gap #sby-stasiun-floating-mini > *,
+html.sby-no-flex-gap .auto-scroll-row > * { margin-right: 8px; }
+html.sby-no-flex-gap #papan-100 .filter-top > *,
+html.sby-no-flex-gap #papan-100 .p100-head > *,
+html.sby-no-flex-gap #papan-100 .train-main > *,
+html.sby-no-flex-gap #papan-100 .train-static > * { margin-right: 12px; }
+html.sby-no-flex-gap #papan-100 .gubeng-pills > * { margin-right: 2px; }
+html.sby-no-flex-gap #papan-100 .gubeng-label > *,
+html.sby-no-flex-gap .station-card .station-meta > * { margin-right: 4px; }
+html.sby-no-flex-gap #papan-100 .minutes > *,
+html.sby-no-flex-gap #papan-100 .station-line > * { margin-right: 5px; }
+html.sby-no-flex-gap .theme-toggle-floating > *:last-child,
+html.sby-no-flex-gap #papan-100 .filter-pill > *:last-child,
+html.sby-no-flex-gap #papan-100 #p100-scroll-hint > *:last-child,
+html.sby-no-flex-gap #sby-clock-clone > *:last-child,
+html.sby-no-flex-gap #btn-exit-pwa > *:last-child,
+html.sby-no-flex-gap #papan-100 .filter-bottom > *:last-child,
+html.sby-no-flex-gap #papan-100 .gubeng-filter > *:last-child,
+html.sby-no-flex-gap #papan-100 .p100-filter-row > *:last-child,
+html.sby-no-flex-gap #papan-100 .p100-pill-urut > *:last-child,
+html.sby-no-flex-gap #sby-stasiun-floating-mini > *:last-child,
+html.sby-no-flex-gap .auto-scroll-row > *:last-child,
+html.sby-no-flex-gap #papan-100 .filter-top > *:last-child,
+html.sby-no-flex-gap #papan-100 .p100-head > *:last-child,
+html.sby-no-flex-gap #papan-100 .train-main > *:last-child,
+html.sby-no-flex-gap #papan-100 .train-static > *:last-child,
+html.sby-no-flex-gap #papan-100 .gubeng-pills > *:last-child,
+html.sby-no-flex-gap #papan-100 .gubeng-label > *:last-child,
+html.sby-no-flex-gap .station-card .station-meta > *:last-child,
+html.sby-no-flex-gap #papan-100 .minutes > *:last-child,
+html.sby-no-flex-gap #papan-100 .station-line > *:last-child { margin-right: 0; }
+html.sby-no-flex-gap #papan-100 .filter-bar > * { margin-bottom: 8px; }
+html.sby-no-flex-gap #papan-100 .filter-bar > *:last-child { margin-bottom: 0; }
+html.sby-no-flex-gap div[class*="max-w-[620px]"] > div.flex.flex-wrap { margin-bottom: -5px; }
+html.sby-no-flex-gap div[class*="max-w-[620px]"] > div.flex.flex-wrap > span { margin-right: 6px; margin-bottom: 5px; }
+html.sby-no-flex-gap div[class*="max-w-[620px]"] > div.flex.flex-wrap > span > * { margin-right: 4px; }
+html.sby-no-flex-gap div[class*="max-w-[620px]"] > div.flex.flex-wrap > span > *:last-child { margin-right: 0; }
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1023px) {
+  html.sby-no-flex-gap div[class*="max-w-[620px]"] > div.flex.flex-wrap { margin-bottom: -4px; }
+  html.sby-no-flex-gap div[class*="max-w-[620px]"] > div.flex.flex-wrap > span { margin-right: 4px; margin-bottom: 4px; }
+  html.sby-no-flex-gap div[class*="max-w-[620px]"] > div.flex.flex-wrap > span > * { margin-right: 3px; }
+  html.sby-no-flex-gap div[class*="max-w-[620px]"] > div.flex.flex-wrap > span > *:last-child { margin-right: 0; }
+}
+</style>
 </head>
 <body>
+<script>
+(function(){try{var f=document.createElement('div');f.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden;';f.appendChild(document.createElement('div'));f.appendChild(document.createElement('div'));document.body.appendChild(f);var ok=f.scrollHeight===1;f.parentNode.removeChild(f);if(!ok)document.documentElement.classList.add('sby-no-flex-gap');}catch(e){document.documentElement.classList.add('sby-no-flex-gap');}})();
+</script>
+
   <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Papan Kedatangan Kereta Api Gerbangkertosusila, Pasuruan, dan Malang Raya</h1>
   <noscript>
     <div style="padding:16px;background:#FFFBEB;border:1px solid #FCD34D;color:#78350F;text-align:center;font-family:'Inter', system-ui, -apple-system, Segoe UI, Inter, Arial, sans-serif">
