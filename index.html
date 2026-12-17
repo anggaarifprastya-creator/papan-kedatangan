@@ -6,10 +6,81 @@ window.__SBY_STATION_ORDER = ["BBT","PC","LMG","DD","CME","BNW","KDA","TES","SBI
 window.__SBY_STATION_NAMES = {BBT:'Babat',PC:'Pucuk',LMG:'Lamongan',DD:'Duduk', CME:'Cerme', TES:'Tandes', SBI:'Surabaya Pasarturi', SB:'Surabaya Kota', SGU:'Surabaya Gubeng', WO:'Wonokromo', SPJ:'Sepanjang', WR:'Waru', GDG:'Gedangan', SDA:'Sidoarjo', PR:'Porong', KRN:'Krian', MR:'Mojokerto', PS:'Pasuruan', BG:'Bangil', LW:'Lawang', SGS:'Singosari', BMG:'Blimbing', ML:'Malang', MLK:'Malang Kotalama', KPN:'Kepanjen',BNW:'Benowo',KDA:'Kandangan',TGA:'Tanggulangin',TLN:'Tulangan',TRK:'Tarik',PSI:'Pakisaji',NB:'Ngebruk',SBP:'Sumberpucung'};
 window.__SBY_STATION_COLORS = {BBT:'#84CC16',PC:'#B45309',LMG:'#7C3AED',DD:'#F59E0B', CME:'#0D9488',TES:'#4F46E5',SGU:'#FF7A00',SB:'#0369A1',SBI:'#A21CAF',WO:'#A78BFA',SPJ:'#34D399',WR:'#F472B6',GDG:'#65A30D',SDA:'#38BDF8',PR:'#EF4444',KRN:'#DB2777', MR:'#EAB308', PS:'#059669', BG:'#9333EA', LW:'#0891B2', SGS:'#15803D', BMG:'#BE123C', ML:'#1D4ED8', MLK:'#D946EF', KPN:'#9A3412',BNW:'#F97316',KDA:'#06B6D4',TGA:'#A855F7',TLN:'#14B8A6',TRK:'#22C55E',PSI:'#EC4899',NB:'#8B5CF6',SBP:'#F43F5E'};
 window.__SBY_TERMINUS_COUNTS = {BBT:3,PC:0,LMG:0,DD:0,SGU:23,SB:17,SBI:42,WO:0,SPJ:0,WR:0,SDA:3,PR:0,CME:0,TES:0,GDG:0,KRN:0,MR:4,PS:2,BG:4,LW:0,SGS:0,BMG:0,ML:15,MLK:1,KPN:0,BNW:0,KDA:0,TGA:0,TLN:0,TRK:0,PSI:0,NB:0,SBP:0};
-window.__SBY_UPDATE_DATE = "16 Desember 2026"; // MASTER TANGGAL UPDATE — tiap pembaruan, ubah di sini saja, footer ngikutin otomatis.
+window.__SBY_UPDATE_DATE = "17 Desember 2026"; // MASTER TANGGAL UPDATE — tiap pembaruan, ubah di sini saja, footer ngikutin otomatis.
 window.__SBY_STATION_HEADER_NAMES = {BBT:"BABAT",PC:"PUCUK",LMG:"LAMONGAN",DD:"DUDUK",CME:"CERME",BNW:"BENOWO",KDA:"KANDANGAN",TES:"TANDES",SBI:"SURABAYA PASARTURI",SB:"SURABAYA KOTA",SGU:"SURABAYA GUBENG",WO:"WONOKROMO",SPJ:"SEPANJANG",WR:"WARU",GDG:"GEDANGAN",SDA:"SIDOARJO",TGA:"TANGGULANGIN",PR:"PORONG",TLN:"TULANGAN",KRN:"KRIAN",TRK:"TARIK",MR:"MOJOKERTO",PS:"PASURUAN",BG:"BANGIL",LW:"LAWANG",SGS:"SINGOSARI",BMG:"BLIMBING",ML:"MALANG",MLK:"MALANG KOTALAMA",PSI:"PAKISAJI",KPN:"KEPANJEN",NB:"NGEBRUK",SBP:"SUMBERPUCUNG"};
 window.__sbySyncHeaderOrder = function(){ try{ var names=window.__SBY_STATION_HEADER_NAMES; var order=window.__SBY_STATION_ORDER; var expected=order.map(function(c){return names[c];}).join("<br>"); document.querySelectorAll(".sby-header-stasiun-text").forEach(function(el){ if(el.innerHTML!==expected){ el.innerHTML=expected; } }); }catch(e){} };
 if(typeof document!=="undefined"){ document.addEventListener("DOMContentLoaded", function(){ window.__sbySyncHeaderOrder(); setTimeout(window.__sbySyncHeaderOrder, 500); setTimeout(window.__sbySyncHeaderOrder, 1500); }); setInterval(function(){ try{ window.__sbySyncHeaderOrder(); }catch(e){} }, 3000); }
+</script>
+<style>
+html.sby-restore-pending{background:var(--bg,#F8FAFC)}
+html.sby-restore-pending body{opacity:0}
+</style>
+<script>
+(function(){
+  try{
+    var KEY='sbyLastViewV1';
+    var nav='navigate';
+    try{
+      var entry=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+      if(entry&&entry.type)nav=entry.type;
+      else if(performance.navigation)nav=performance.navigation.type===1?'reload':(performance.navigation.type===2?'back_forward':'navigate');
+    }catch(e){}
+    var snap=null;
+    try{snap=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+    var order=window.__SBY_STATION_ORDER||[];
+    function mode(v){return v==='baru'||v==='lama'||v==='all'?v:null;}
+    if(!snap||typeof snap!=='object'||['header','pilih','papan'].indexOf(snap.section)===-1)snap=null;
+    if(snap){
+      if(snap.station!=='ALL'&&order.indexOf(snap.station)===-1)snap.station='ALL';
+      snap.gubeng=mode(snap.gubeng);
+      snap.malang=mode(snap.malang);
+      if(typeof snap.segera!=='boolean')snap.segera=null;
+      if(typeof snap.auto!=='boolean')snap.auto=null;
+    }
+    var restore=!!snap&&nav!=='reload';
+    window.__sbyLastView={key:KEY,nav:nav,snap:snap,restore:restore};
+    if(!restore)return;
+    try{if('scrollRestoration' in history)history.scrollRestoration='manual';}catch(e){}
+    try{
+      localStorage.setItem('sbySelectedStations',JSON.stringify(snap.station==='ALL'?[]:[snap.station]));
+      localStorage.setItem('sbySelectedStation',snap.station);
+      localStorage.setItem('sbyStation',snap.station);
+      localStorage.setItem('sbyPilihStasiun',snap.station);
+      if(snap.gubeng){
+        localStorage.setItem('sbyGubengFilter',snap.gubeng);
+        localStorage.setItem('sbyGubengFilter_lastSGU',snap.gubeng);
+        try{sessionStorage.setItem('sbyGubengFilter',snap.gubeng);}catch(e){}
+      }
+      if(snap.malang){
+        localStorage.setItem('sbyMalangFilter',snap.malang);
+        localStorage.setItem('sbyMalangFilter_lastML',snap.malang);
+        try{sessionStorage.setItem('sbyMalangFilter',snap.malang);}catch(e){}
+      }
+      if(snap.auto!==null){
+        var autoVal=snap.auto?'true':'false';
+        localStorage.setItem('sbyAutoJumpToArrivals',autoVal);
+        localStorage.setItem('sbyPilihStasiunAutoJump',autoVal);
+      }
+      if(snap.segera!==null){
+        var filters=null;
+        try{filters=JSON.parse(localStorage.getItem('sbySearchFilters')||'null');}catch(e){}
+        if(!filters||typeof filters!=='object')filters={categories:['semua'],category:'semua'};
+        var statuses=Array.isArray(filters.statuses)?filters.statuses.map(function(x){return String(x);}):[];
+        statuses=statuses.filter(function(x){return x!=='semua'&&x!=='all'&&x!=='segera_tiba'&&x!=='segera';});
+        if(snap.segera)statuses.push('segera_tiba');
+        if(!statuses.length)statuses=['semua'];
+        filters.statuses=statuses;
+        filters.status=statuses[0];
+        localStorage.setItem('sbySearchFilters',JSON.stringify(filters));
+        localStorage.setItem('sbySearchStatus',JSON.stringify(statuses));
+      }
+    }catch(e){}
+    if(snap.section!=='header'){
+      document.documentElement.classList.add('sby-restore-pending');
+      setTimeout(function(){try{document.documentElement.classList.remove('sby-restore-pending');}catch(e){}},3000);
+    }
+  }catch(e){}
+})();
 </script>
 <style>
 @font-face {
@@ -8559,5 +8630,257 @@ try{
 (function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();
 (function(){var OW=window.__SBY_STATION_ORDER.slice();function curCode(){try{var sec=document.getElementById("papan-kedatangan");if(sec){var v=(sec.getAttribute("data-station")||"").trim().toUpperCase();if(OW.indexOf(v)!==-1)return v;if(v==="ALL"||v==="")return null;}try{var ls=localStorage.getItem("sbySelectedStations");if(ls){var a=JSON.parse(ls);if(Array.isArray(a)&&a.length===1){var c=String(a[0]||"").trim().toUpperCase();if(OW.indexOf(c)!==-1)return c;}}}catch(e){}try{var ac=document.querySelector("button.station-card.is-active .station-code");if(ac){var cc=(ac.textContent||"").trim().toUpperCase();if(OW.indexOf(cc)!==-1)return cc;}}catch(e){}}catch(e){}return null;}function goNext(dir){try{var cur=curCode();if(!cur)return;var ix=OW.indexOf(cur);if(ix===-1)return;var nx=OW[(ix+dir+OW.length)%OW.length];window._sbyBoardSwipeBlockedAt=Date.now();var cards=document.querySelectorAll("button.station-card");for(var i=0;i<cards.length;i++){var ce=cards[i].querySelector(".station-code");var tx=ce?(ce.textContent||"").trim():(cards[i].textContent||"").trim();if(tx===nx){try{cards[i].dataset.sbyForceClick="1";}catch(e){}cards[i].click();return;}}try{localStorage.setItem("sbySelectedStations",JSON.stringify([nx]));localStorage.setItem("sbySelectedStation",nx);localStorage.setItem("sbyStation",nx);localStorage.setItem("sbyPilihStasiun",nx);}catch(e){}}catch(e){}}function isInBoard(el){try{var n=el;while(n){if(n.id==="papan-kedatangan"||n.id==="papan-100"||n.id==="p100-list")return true;if(n.classList&&n.classList.contains("p100-empty"))return true;n=n.parentNode||n.parentElement;if(n&&n.nodeType===9)break;}return false;}catch(e){return false;}}function isEmptyEl(el){try{var n=el;while(n){if(n.classList&&n.classList.contains("p100-empty"))return true;n=n.parentNode||n.parentElement;if(!n||n.nodeType===9)break;}return false;}catch(e){return false;}}var sx=0,sy=0,st=0,active=false,startInBoard=false,startOnEmpty=false,pid=null;function onStart(x,y,el){var ib=isInBoard(el);startInBoard=ib;startOnEmpty=ib?isEmptyEl(el):false;if(!ib){active=false;return;}sx=x;sy=y;st=Date.now();active=true;}function onMove(x,y){if(!active||!startInBoard)return false;var dx=x-sx,dy=y-sy;if(startOnEmpty){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*0.8)return true;return false;}if(Math.abs(dx)>25&&Math.abs(dx)>Math.abs(dy)*1.0)return true;return false;}function onEnd(x,y){if(!active)return;var ib=startInBoard;var wasEmpty=startOnEmpty;active=false;startInBoard=false;startOnEmpty=false;if(!ib)return;var dx=x-sx,dy=y-sy;if(wasEmpty){if(Math.abs(dx)<30)return;if(Math.abs(dx)<Math.abs(dy)*0.8)return;if(Date.now()-st>1500)return;}else{if(Math.abs(dx)<40)return;if(Math.abs(dx)<Math.abs(dy)*1.0)return;if(Date.now()-st>1200)return;}if(window._sbyBoardSwipeHandledAt&&Date.now()-window._sbyBoardSwipeHandledAt<500)return;window._sbyBoardSwipeHandledAt=Date.now();goNext(dx<0?1:-1);}document.addEventListener("touchstart",function(e){try{if(!e.touches||e.touches.length!==1)return;onStart(e.touches[0].clientX,e.touches[0].clientY,e.target);}catch(e){}},{passive:true,capture:true});document.addEventListener("touchmove",function(e){try{if(!active||!startInBoard)return;if(!e.touches||!e.touches.length)return;if(onMove(e.touches[0].clientX,e.touches[0].clientY)){try{e.preventDefault();}catch(e){}}}catch(e){}},{passive:false,capture:true});document.addEventListener("touchend",function(e){try{if(!e.changedTouches||!e.changedTouches.length)return;onEnd(e.changedTouches[0].clientX,e.changedTouches[0].clientY);}catch(e){}},{passive:true,capture:true});document.addEventListener("touchcancel",function(){active=false;startInBoard=false;startOnEmpty=false;},{passive:true,capture:true});document.addEventListener("pointerdown",function(e){try{if(e.pointerType==="mouse"&&e.button!==0)return;if(pid!==null)return;pid=e.pointerId;onStart(e.clientX,e.clientY,e.target);}catch(e){}},{passive:true,capture:true});document.addEventListener("pointermove",function(e){try{if(pid===null||e.pointerId!==pid)return;if(onMove(e.clientX,e.clientY)){try{e.preventDefault();}catch(e){}}}catch(e){}},{passive:false,capture:true});document.addEventListener("pointerup",function(e){try{if(pid!==null&&e.pointerId!==pid)return;pid=null;onEnd(e.clientX,e.clientY);}catch(e){}},{passive:true,capture:true});document.addEventListener("pointercancel",function(e){try{if(pid!==null&&e.pointerId!==pid)return;pid=null;active=false;startInBoard=false;startOnEmpty=false;}catch(e){}},{passive:true,capture:true});document.addEventListener("click",function(e){try{if(window._sbyBoardSwipeBlockedAt&&Date.now()-window._sbyBoardSwipeBlockedAt<500&&isInBoard(e.target)){e.preventDefault();e.stopPropagation();}}catch(e){}},true);function watchEmpty(){try{var list=document.getElementById("p100-list");if(!list)return;if(list.dataset.sbyEmptyWatch==="1")return;list.dataset.sbyEmptyWatch="1";var fix=function(){try{var ch=list.children;for(var i=0;i<ch.length;i++){var c=ch[i];if(c&&!c.classList.contains("train-row")){try{c.style.touchAction="pan-y";c.classList.add("p100-empty");var sv=c.querySelectorAll("svg,path,p,div");for(var j=0;j<sv.length;j++){try{sv[j].style.touchAction="pan-y";}catch(e){}}}catch(e){}if(c&&!c.dataset.sbyEmptyDirect){try{c.dataset.sbyEmptyDirect="1";c.addEventListener("touchstart",function(e){try{if(e.touches&&e.touches.length===1)onStart(e.touches[0].clientX,e.touches[0].clientY,c);}catch(e){}},{passive:true});c.addEventListener("touchend",function(e){try{if(e.changedTouches&&e.changedTouches.length)onEnd(e.changedTouches[0].clientX,e.changedTouches[0].clientY);}catch(e){}},{passive:true});c.addEventListener("pointerdown",function(e){try{onStart(e.clientX,e.clientY,c);}catch(e){}},{passive:true});c.addEventListener("pointerup",function(e){try{onEnd(e.clientX,e.clientY);}catch(e){}},{passive:true});}catch(e){}}}}}catch(e){}};fix();var mo=new MutationObserver(fix);mo.observe(list,{childList:true});}catch(e){}}watchEmpty();setInterval(watchEmpty,1000);})();
 </script><script>try{window.__sbySyncHeaderOrder();}catch(e){}</script>
+<script>
+(function(){
+  try{
+    var info=window.__sbyLastView||{};
+    var KEY=info.key||'sbyLastViewV1';
+    var snap=info.snap||null;
+    var restore=!!info.restore&&!!snap;
+    var interacted=false;
+    var pointerDown=false;
+    var userScrolled=false;
+    var scrollIntentUntil=0;
+    var restoring=restore&&snap.section!=='header';
+    var captureTimer=0;
+    var scrollTimer=0;
+    var lastSaved=snap?[snap.section,snap.station,snap.gubeng,snap.malang,snap.segera,snap.auto].join('|'):'';
+    function sections(){
+      var mainEl=document.querySelector('#root main');
+      if(!mainEl)return null;
+      var header=mainEl.children[0];
+      var pilih=document.getElementById('pilih-stasiun');
+      var papan=document.getElementById('papan-kedatangan');
+      if(!header||!pilih||!papan)return null;
+      return [{key:'header',el:header},{key:'pilih',el:pilih},{key:'papan',el:papan}];
+    }
+    function safeTop(){
+      try{
+        var n=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-top'),10);
+        return isNaN(n)?0:n;
+      }catch(e){return 0;}
+    }
+    function targetFor(key){
+      if(key==='header')return 0;
+      var list=sections();
+      if(!list)return null;
+      for(var i=0;i<list.length;i++){
+        if(list[i].key===key){
+          var rect=list[i].el.getBoundingClientRect();
+          return Math.max(0,Math.round(rect.top+(window.scrollY||0)-16-safeTop()));
+        }
+      }
+      return null;
+    }
+    function dominant(){
+      var list=sections();
+      if(!list)return null;
+      var y=window.scrollY||0;
+      var vh=window.innerHeight||0;
+      var best=null;
+      var bestOverlap=-1;
+      for(var i=0;i<list.length;i++){
+        var rect=list[i].el.getBoundingClientRect();
+        var top=rect.top+y;
+        var overlap=Math.min(top+rect.height,y+vh)-Math.max(top,y);
+        if(overlap>bestOverlap){bestOverlap=overlap;best=list[i].key;}
+      }
+      return best;
+    }
+    function readStation(){
+      var order=window.__SBY_STATION_ORDER||[];
+      try{
+        var board=document.getElementById('papan-kedatangan');
+        var value=board?String(board.getAttribute('data-station')||'').trim().toUpperCase():'';
+        if(value==='ALL'||order.indexOf(value)!==-1)return value;
+      }catch(e){}
+      try{
+        var code=document.querySelector('button.station-card.is-active .station-code');
+        if(code){
+          var text=(code.textContent||'').trim().toUpperCase();
+          if(order.indexOf(text)!==-1)return text;
+        }
+      }catch(e){}
+      return null;
+    }
+    function readMode(kind){
+      try{
+        var fn=kind==='gubeng'?window.__sbyGubengState:window.__sbyMalangState;
+        if(typeof fn==='function'){
+          var value=fn();
+          if(value==='baru'||value==='lama'||value==='all')return value;
+        }
+      }catch(e){}
+      try{
+        var keys=kind==='gubeng'?['sbyGubengFilter_lastSGU','sbyGubengFilter']:['sbyMalangFilter_lastML','sbyMalangFilter'];
+        for(var i=0;i<keys.length;i++){
+          var stored=localStorage.getItem(keys[i]);
+          if(stored==='baru'||stored==='lama'||stored==='all')return stored;
+        }
+      }catch(e){}
+      return 'all';
+    }
+    function readSegera(){
+      try{
+        var buttons=document.querySelectorAll('#pilih-stasiun button');
+        for(var i=0;i<buttons.length;i++){
+          if((buttons[i].textContent||'').trim()==='Segera Tiba'){
+            var pressed=buttons[i].getAttribute('aria-pressed');
+            if(pressed==='true'||pressed==='false')return pressed==='true';
+          }
+        }
+      }catch(e){}
+      try{
+        var pill=document.getElementById('p100-pill-visible');
+        if(pill){
+          var on=pill.getAttribute('data-on');
+          if(on==='true'||on==='false')return on==='true';
+        }
+      }catch(e){}
+      try{
+        var card=document.querySelector('#sby-filter-track .sby-filter-card[data-code="SEGERA"]');
+        if(card)return card.classList.contains('is-active');
+      }catch(e){}
+      return null;
+    }
+    function readAuto(){
+      try{
+        var toggle=document.querySelector('.auto-scroll-toggle');
+        if(toggle){
+          var on=toggle.getAttribute('data-on');
+          if(on==='true'||on==='false')return on==='true';
+          var checked=toggle.getAttribute('aria-checked');
+          if(checked==='true'||checked==='false')return checked==='true';
+        }
+      }catch(e){}
+      try{
+        var stored=localStorage.getItem('sbyAutoJumpToArrivals');
+        if(stored==='true'||stored==='false')return stored==='true';
+      }catch(e){}
+      return null;
+    }
+    function capture(){
+      if(!interacted||restoring)return;
+      var station=readStation();
+      var segera=readSegera();
+      var auto=readAuto();
+      var dom=dominant();
+      if(!station||segera===null||auto===null||!dom)return;
+      var next={
+        v:1,
+        section:userScrolled?dom:((snap&&snap.section)||dom),
+        station:station,
+        gubeng:readMode('gubeng'),
+        malang:readMode('malang'),
+        segera:segera,
+        auto:auto,
+        ts:Date.now()
+      };
+      var signature=[next.section,next.station,next.gubeng,next.malang,next.segera,next.auto].join('|');
+      if(signature===lastSaved)return;
+      lastSaved=signature;
+      snap=next;
+      try{localStorage.setItem(KEY,JSON.stringify(next));}catch(e){}
+    }
+    function scheduleCapture(delay){
+      clearTimeout(captureTimer);
+      captureTimer=setTimeout(capture,delay||350);
+    }
+    function mark(event){
+      if(event&&event.isTrusted===false)return;
+      interacted=true;
+    }
+    document.addEventListener('pointerdown',function(event){
+      mark(event);
+      if(event.isTrusted)pointerDown=true;
+    },{passive:true,capture:true});
+    document.addEventListener('pointerup',function(event){
+      mark(event);
+      pointerDown=false;
+      scheduleCapture(180);
+      setTimeout(capture,650);
+    },{passive:true,capture:true});
+    document.addEventListener('pointercancel',function(){pointerDown=false;},{passive:true,capture:true});
+    document.addEventListener('touchstart',mark,{passive:true,capture:true});
+    document.addEventListener('touchmove',function(event){
+      mark(event);
+      if(event.isTrusted)scrollIntentUntil=Date.now()+2000;
+    },{passive:true,capture:true});
+    document.addEventListener('touchend',function(event){
+      mark(event);
+      scheduleCapture(220);
+      setTimeout(capture,750);
+    },{passive:true,capture:true});
+    document.addEventListener('wheel',function(event){
+      mark(event);
+      if(event.isTrusted)scrollIntentUntil=Date.now()+2000;
+    },{passive:true,capture:true});
+    document.addEventListener('click',function(event){
+      mark(event);
+      if(event.isTrusted){
+        scrollIntentUntil=Date.now()+2000;
+        scheduleCapture(220);
+        setTimeout(capture,800);
+        setTimeout(capture,1600);
+      }
+    },{passive:true,capture:true});
+    document.addEventListener('keydown',function(event){
+      mark(event);
+      if(event.isTrusted&&[' ','PageDown','PageUp','ArrowDown','ArrowUp','Home','End'].indexOf(event.key)!==-1)scrollIntentUntil=Date.now()+2000;
+      scheduleCapture(350);
+    },{passive:true,capture:true});
+    window.addEventListener('scroll',function(){
+      if(restoring||!interacted)return;
+      if(pointerDown||Date.now()<scrollIntentUntil){
+        userScrolled=true;
+        clearTimeout(scrollTimer);
+        scrollTimer=setTimeout(capture,180);
+      }
+    },{passive:true});
+    document.addEventListener('visibilitychange',function(){
+      if(document.visibilityState==='hidden')capture();
+    });
+    window.addEventListener('pagehide',capture);
+    if(restoring){
+      var tries=0;
+      var cancelRejump=false;
+      var cancel=function(){cancelRejump=true;};
+      document.addEventListener('pointerdown',cancel,{passive:true,capture:true,once:true});
+      document.addEventListener('touchstart',cancel,{passive:true,capture:true,once:true});
+      document.addEventListener('wheel',cancel,{passive:true,capture:true,once:true});
+      document.addEventListener('keydown',cancel,{passive:true,capture:true,once:true});
+      var finishRestore=function(){
+        restoring=false;
+        try{document.documentElement.classList.remove('sby-restore-pending');}catch(e){}
+      };
+      var jump=function(){
+        var target=targetFor(snap.section);
+        if(target===null)return false;
+        try{window.scrollTo(0,target);}catch(e){}
+        return Math.abs((window.scrollY||0)-target)<=2;
+      };
+      var attempt=function(){
+        tries++;
+        if(sections()&&jump()){
+          requestAnimationFrame(function(){
+            requestAnimationFrame(function(){
+              if(!cancelRejump)jump();
+              finishRestore();
+              setTimeout(function(){if(!cancelRejump&&!interacted)jump();},160);
+              setTimeout(function(){if(!cancelRejump&&!interacted)jump();},420);
+            });
+          });
+          return;
+        }
+        if(tries>120){finishRestore();return;}
+        setTimeout(attempt,30);
+      };
+      attempt();
+    }else{
+      try{document.documentElement.classList.remove('sby-restore-pending');}catch(e){}
+    }
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
