@@ -3608,14 +3608,38 @@ function showRefreshToast(){
     btn.title=fs?'Layar Normal':'Layar Penuh';
     syncClockFloat();
   }
+  function lockPortrait(){
+    try{
+      if(window.screen && screen.orientation && screen.orientation.lock){
+        var p=screen.orientation.lock('portrait');
+        if(p && p.catch) p.catch(function(){});
+        return;
+      }
+    }catch(e){}
+    try{
+      var legacy=screen.lockOrientation||screen.mozLockOrientation||screen.msLockOrientation;
+      if(legacy) legacy.call(screen,'portrait');
+    }catch(e){}
+  }
+  function unlockOrientation(){
+    try{ if(window.screen && screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+    try{
+      var legacy=screen.unlockOrientation||screen.mozUnlockOrientation||screen.msUnlockOrientation;
+      if(legacy) legacy.call(screen);
+    }catch(e){}
+  }
   function toggleFullscreen(){
     try{ fullscreenToggled = true; }catch(e){}
     try{
       if(!isFullscreen()){
         var el=document.documentElement;
         var req=el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen||el.msRequestFullscreen;
-        if(req) req.call(el);
+        if(req){
+          var result=req.call(el);
+          if(result && result.then) result.then(lockPortrait).catch(function(){});
+        }
       }else{
+        unlockOrientation();
         var exit=document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen||document.msExitFullscreen;
         if(exit) exit.call(document);
       }
@@ -3857,7 +3881,15 @@ function showRefreshToast(){
     }, true);
   }
 
-  ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(function(ev){ document.addEventListener(ev, updateFullscreenUI); });
+  ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(function(ev){
+    document.addEventListener(ev, function(){
+      updateFullscreenUI();
+      try{
+        if(document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement) lockPortrait();
+        else unlockOrientation();
+      }catch(e){}
+    });
+  });
   function bind(){
     var a=document.getElementById('btn-scroll-pilih');
     var b=document.getElementById('btn-refresh');
