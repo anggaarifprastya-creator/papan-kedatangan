@@ -1,11 +1,23 @@
 // Papan Kedatangan - Service Worker auto-update
 // Ganti CACHE ini tiap update index.html, misal v-8des2026 -> v-9des2026
-const CACHE = 'papan-kedatangan-v-18des2026-fix14';
+const CACHE = 'papan-kedatangan-v-18des2026-fix15';
 const FILES = ['./', './index.html', './manifest.json'];
+const FONT_FILES = [
+  './Inter-Regular.ttf',
+  './Inter-Medium.ttf',
+  './Inter-SemiBold.ttf',
+  './Inter-Bold.ttf',
+  './Inter-ExtraBold.ttf',
+  './PlusJakartaSans-Regular.ttf',
+  './PlusJakartaSans-Bold.ttf'
+];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES).catch(()=>{})));
+  e.waitUntil(caches.open(CACHE).then(async (c) => {
+    await c.addAll(FILES).catch(()=>{});
+    await Promise.allSettled(FONT_FILES.map((f) => c.add(f)));
+  }));
 });
 
 self.addEventListener('activate', (e) => {
