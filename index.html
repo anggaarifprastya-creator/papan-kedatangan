@@ -6,7 +6,7 @@ window.__SBY_STATION_ORDER = ["BBT","PC","LMG","DD","CME","IDO","BNW","KDA","TES
 window.__SBY_STATION_NAMES = {BBT:'Babat',PC:'Pucuk',LMG:'Lamongan',DD:'Duduk', CME:'Cerme', TES:'Tandes', SBI:'Surabaya Pasarturi', SB:'Surabaya Kota', SGU:'Surabaya Gubeng', WO:'Wonokromo', SPJ:'Sepanjang', WR:'Waru', GDG:'Gedangan', SDA:'Sidoarjo', PR:'Porong', BH:'Boharan', KRN:'Krian', KDN:'Kedinding', MR:'Mojokerto', PS:'Pasuruan', BG:'Bangil', LW:'Lawang', SGS:'Singosari', BMG:'Blimbing', ML:'Malang', MLK:'Malang Kotalama', KPN:'Kepanjen',IDO:'Indro',BNW:'Benowo',KDA:'Kandangan',TGA:'Tanggulangin',TLN:'Tulangan',TRK:'Tarik',PSI:'Pakisaji',NB:'Ngebruk',SBP:'Sumberpucung'};
 window.__SBY_STATION_COLORS = {BBT:'#84CC16',PC:'#B45309',LMG:'#7C3AED',DD:'#F59E0B', CME:'#0D9488',TES:'#4F46E5',SGU:'#FF7A00',SB:'#0369A1',SBI:'#A21CAF',WO:'#A78BFA',SPJ:'#34D399',WR:'#F472B6',GDG:'#65A30D',SDA:'#38BDF8',PR:'#EF4444',BH:'#4D7C0F',KRN:'#DB2777',KDN:'#155E75', MR:'#EAB308', PS:'#059669', BG:'#9333EA', LW:'#0891B2', SGS:'#15803D', BMG:'#BE123C', ML:'#1D4ED8', MLK:'#D946EF', KPN:'#9A3412',IDO:'#86198F',BNW:'#F97316',KDA:'#06B6D4',TGA:'#A855F7',TLN:'#14B8A6',TRK:'#22C55E',PSI:'#EC4899',NB:'#8B5CF6',SBP:'#F43F5E'};
 window.__SBY_TERMINUS_COUNTS = {BBT:3,PC:0,LMG:0,DD:0,SGU:23,SB:17,SBI:42,WO:0,SPJ:0,WR:0,SDA:3,PR:0,CME:0,TES:0,GDG:0,BH:0,KRN:0,KDN:0,MR:4,PS:2,BG:4,LW:0,SGS:0,BMG:0,ML:15,MLK:1,KPN:0,IDO:4,BNW:0,KDA:0,TGA:0,TLN:0,TRK:0,PSI:0,NB:0,SBP:0};
-window.__SBY_UPDATE_DATE = "18 Desember 2026"; // MASTER TANGGAL UPDATE — tiap pembaruan, ubah di sini saja, footer ngikutin otomatis.
+window.__SBY_UPDATE_DATE = "19 Desember 2026"; // MASTER TANGGAL UPDATE — tiap pembaruan, ubah di sini saja, footer ngikutin otomatis.
 window.__SBY_STATION_HEADER_NAMES = {BBT:"BABAT",PC:"PUCUK",LMG:"LAMONGAN",DD:"DUDUK",CME:"CERME",IDO:"INDRO",BNW:"BENOWO",KDA:"KANDANGAN",TES:"TANDES",SBI:"SURABAYA PASARTURI",SB:"SURABAYA KOTA",SGU:"SURABAYA GUBENG",WO:"WONOKROMO",SPJ:"SEPANJANG",WR:"WARU",GDG:"GEDANGAN",SDA:"SIDOARJO",TGA:"TANGGULANGIN",PR:"PORONG",TLN:"TULANGAN",BH:"BOHARAN",KRN:"KRIAN",KDN:"KEDINDING",TRK:"TARIK",MR:"MOJOKERTO",PS:"PASURUAN",BG:"BANGIL",LW:"LAWANG",SGS:"SINGOSARI",BMG:"BLIMBING",ML:"MALANG",MLK:"MALANG KOTALAMA",PSI:"PAKISAJI",KPN:"KEPANJEN",NB:"NGEBRUK",SBP:"SUMBERPUCUNG"};
 (function(){
 var _mode='device',_serverAnchor=0,_perfAnchor=0,_syncing=false,_lastSync=-1e12;
@@ -63,7 +63,7 @@ html body .sby-region-btn svg{flex:0 0 auto}#pilih-stasiun>div>*:not(.station-ch
 #sby-region-overlay.is-open{opacity:1;visibility:visible;transition:opacity .28s ease}
 #sby-region-sheet{position:absolute;left:0;right:0;bottom:0;max-width:620px;margin:0 auto;background:var(--surface,#FFFFFF);color:var(--text,#0F172A);border-radius:20px 20px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;transform:translateY(105%);transition:transform .32s cubic-bezier(.32,.72,.24,1);box-shadow:0 -12px 40px rgba(2,6,23,.28);font-family:inherit}
 #sby-region-overlay.is-open #sby-region-sheet{transform:translateY(0)}
-.sby-region-handle{width:44px;height:5px;border-radius:999px;background:#CBD5E1;margin:0 auto 14px}
+.sby-region-handle{width:calc(4mm + 10px);height:1.5mm;border-radius:999px;background:#CBD5E1;margin:0 auto 14px}
 html[data-theme="dark"] .sby-region-handle{background:#334155}
 .sby-region-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .sby-region-title{font-size:17px;font-weight:800;letter-spacing:-.02em}
@@ -88,12 +88,12 @@ function sliceCodes(a,b){return order.slice(order.indexOf(a),order.indexOf(b)+1)
 var REGIONS=[
 {id:'lamongan',label:'Lamongan',codes:['BBT','PC','LMG']},
 {id:'gresik',label:'Gresik',codes:['DD','CME','IDO']},
-{id:'surabaya',label:'Surabaya',codes:['BNW','KDA','TES','SBI','SB','SGU','WO']},
 {id:'sidoarjo',label:'Sidoarjo',codes:['SPJ','WR','GDG','SDA','TGA','PR','TLN','BH','KRN','KDN','TRK']},
-{id:'pasuruan',label:'Pasuruan',codes:['PS','BG']},
-{id:'gerbangkertosusila',label:'Gerbangkertosusila',codes:sliceCodes('BBT','MR')},
+{id:'surabaya',label:'Kota Surabaya',codes:['BNW','KDA','TES','SBI','SB','SGU','WO']},
 {id:'surabaya-raya',label:'Surabaya Raya',codes:sliceCodes('DD','TRK')},
-{id:'malang-raya',label:'Malang Raya',codes:sliceCodes('LW','SBP')}
+{id:'pasuruan',label:'Pasuruan Raya',codes:['PS','BG']},
+{id:'malang-raya',label:'Malang Raya',codes:sliceCodes('LW','SBP')},
+{id:'gerbangkertosusila',label:'Gerbangkertosusila',codes:sliceCodes('BBT','MR')}
 ];
 var KEY='sbyRegionFilterV1';
 var current=null;
@@ -3132,7 +3132,23 @@ try{
     var ordered = stationOrder.filter(function(c){ return groups[c]; });
     seen.forEach(function(c){ if(ordered.indexOf(c) === -1) ordered.push(c); });
     var lines = [];
-    if(ordered.length === 1){ lines.push('*Jadwal Kedatangan Kereta Api*'); }else{ lines.push('*Daftar Kedatangan Kereta Api Gerbangkertosusila, Pasuruan, dan Malang Raya*'); }
+    if(ordered.length === 1){
+      lines.push('*Jadwal Kedatangan Kereta Api*');
+    }else{
+      var regionLabel = '';
+      try{
+        if(getCopySelectedStation() === 'ALL' && window.__sbyRegionCurrent && window.__sbyRegions){
+          var regionId = window.__sbyRegionCurrent();
+          for(var ri = 0; ri < window.__sbyRegions.length; ri++){
+            if(window.__sbyRegions[ri].id === regionId){
+              regionLabel = window.__sbyRegions[ri].label;
+              break;
+            }
+          }
+        }
+      }catch(e){}
+      lines.push(regionLabel ? '*Daftar Kedatangan Kereta Api ' + regionLabel + '*' : '*Daftar Kedatangan Kereta Api Gerbangkertosusila, Pasuruan, dan Malang Raya*');
+    }
     lines.push('_UPDATE: ' + footerUpdateStr() + '_');
     lines.push('');
     lines.push(ordered.length + ' Stasiun — *GAPEKA 2026*');
@@ -3498,6 +3514,21 @@ function getCopySelectedStation(){
     try{ if(window.__sbySyncMalangCycle) window.__sbySyncMalangCycle(); }catch(e){}
   }
   function doCopyRows(rows, btn){
+    try{
+      if(getCopySelectedStation() === 'ALL' && window.__sbyRegionCurrent && window.__sbyRegionCurrent() && window.__sbyRegionList){
+        var regionCodes = window.__sbyRegionList();
+        if(regionCodes && regionCodes.length){
+          var regionAllowed = regionCodes.slice();
+          regionCodes.forEach(function(code){
+            var stationName = window.__SBY_STATION_NAMES && window.__SBY_STATION_NAMES[code];
+            if(stationName) regionAllowed.push(String(stationName).toUpperCase());
+          });
+          rows = rows.filter(function(r){
+            return regionAllowed.indexOf(String(r.station || '').trim().toUpperCase()) !== -1;
+          });
+        }
+      }
+    }catch(e){}
     if(!rows.length){ showToast('Belum ada kereta untuk disalin'); return; }
     var text = buildText(rows);
     copyText(text, function(ok){
