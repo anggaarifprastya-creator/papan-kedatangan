@@ -1,6 +1,6 @@
 // Papan Kedatangan - Service Worker auto-update
 // Ganti CACHE ini tiap update index.html, misal v-8des2026 -> v-9des2026
-const CACHE = 'papan-kedatangan-v-18des2026-fix33';
+const CACHE = 'papan-kedatangan-v-18des2026-fix34';
 const FILES = ['./', './index.html', './manifest.json'];
 const FONT_FILES = [
   './Inter-Regular.ttf',

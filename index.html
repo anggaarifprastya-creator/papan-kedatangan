@@ -4316,6 +4316,18 @@ function buildPapan(){
     if(!document.getElementById('papan-100')) return;
     var info=readOrigList();
     var rows=info.rows;
+    var regionIdP100='';
+    try{
+      if(window.__sbyRegionCurrent) regionIdP100=window.__sbyRegionCurrent()||'';
+      if(regionIdP100 && p100ResolveSel()==='ALL' && window.__sbyRegionList){
+        var regionCodesP100=window.__sbyRegionList();
+        if(regionCodesP100 && regionCodesP100.length){
+          rows=rows.filter(function(r){
+            return regionCodesP100.indexOf(String(r.station||'').trim().toUpperCase())!==-1;
+          });
+        }
+      }
+    }catch(e){}
 
     
 
@@ -4327,7 +4339,7 @@ function buildPapan(){
         var _st='ALL'; try{ _st=localStorage.getItem('sbySelectedStation')||localStorage.getItem('sbyStation')||'ALL'; }catch(e){}
         var _sr=''; try{ var _si=document.querySelector('input[placeholder*="Cari nomor"]'); if(_si) _sr=(_si.value||'').trim(); }catch(e){}
         var _gb='all'; try{ _gb=localStorage.getItem('sbyGubengFilter_lastSGU')||localStorage.getItem('sbyGubengFilter')||'all'; }catch(e){}
-        var _ctx=(_on?'on':'off')+'|'+_st+'|'+_sr+'|'+_gb;
+        var _ctx=(_on?'on':'off')+'|'+_st+'|'+_sr+'|'+_gb+'|'+regionIdP100;
         var _sig=rows.map(function(r){ return r.id+'|'+(r.isSel?'1':'0')+'|'+r.badge+'|'+r.time; }).join(',');
         _feed.rows=rows; _feed.total=rows.length; _feed.ctx=_ctx; _feed.sig=_sig;
         if(_feed.rendered>rows.length) _feed.rendered=rows.length;
@@ -4352,7 +4364,7 @@ function buildPapan(){
     var listEl=document.getElementById('p100-list'); if(!listEl) return;
     listEl.className='train-list view-board';
     if(!rows.length){
-      try{ if(!window.__p100Feed) window.__p100Feed={sig:'', ctx:'', rendered:0, total:0, rows:[], observer:null, loading:false}; var _ef=window.__p100Feed; var _es=''; try{ var _ei=document.querySelector('input[placeholder*="Cari nomor"]'); if(_ei) _es=(_ei.value||'').trim(); }catch(e){} var _eg='all'; try{ _eg=localStorage.getItem('sbyGubengFilter_lastSGU')||localStorage.getItem('sbyGubengFilter')||'all'; }catch(e){} var _est='ALL'; try{ _est=localStorage.getItem('sbySelectedStation')||localStorage.getItem('sbyStation')||'ALL'; }catch(e){} _ef.rows=[]; _ef.total=0; _ef.rendered=0; _ef.ctx=(on?'on':'off')+'|'+_est+'|'+_es+'|'+_eg; _ef.sig=''; }catch(e){}
+      try{ if(!window.__p100Feed) window.__p100Feed={sig:'', ctx:'', rendered:0, total:0, rows:[], observer:null, loading:false}; var _ef=window.__p100Feed; var _es=''; try{ var _ei=document.querySelector('input[placeholder*="Cari nomor"]'); if(_ei) _es=(_ei.value||'').trim(); }catch(e){} var _eg='all'; try{ _eg=localStorage.getItem('sbyGubengFilter_lastSGU')||localStorage.getItem('sbyGubengFilter')||'all'; }catch(e){} var _est='ALL'; try{ _est=localStorage.getItem('sbySelectedStation')||localStorage.getItem('sbyStation')||'ALL'; }catch(e){} _ef.rows=[]; _ef.total=0; _ef.rendered=0; _ef.ctx=(on?'on':'off')+'|'+_est+'|'+_es+'|'+_eg+'|'+regionIdP100; _ef.sig=''; }catch(e){}
       var totalP100 = 17;
       try {
         var activeCardP100 = document.querySelector('button.station-card.is-active');
@@ -4600,7 +4612,7 @@ var _isAll=false; try{ _isAll=(typeof p100ResolveSel==='function'?p100ResolveSel
     var p100Station='ALL'; try{ p100Station=localStorage.getItem('sbySelectedStation')||localStorage.getItem('sbyStation')||'ALL'; }catch(e){}
     var p100Search=''; try{ var _si=document.querySelector('input[placeholder*="Cari nomor"]'); if(_si) p100Search=(_si.value||'').trim(); }catch(e){}
     var p100Gub='all'; try{ p100Gub=localStorage.getItem('sbyGubengFilter_lastSGU')||localStorage.getItem('sbyGubengFilter')||'all'; }catch(e){}
-    var p100Ctx=(on?'on':'off')+'|'+p100Station+'|'+p100Search+'|'+p100Gub;
+    var p100Ctx=(on?'on':'off')+'|'+p100Station+'|'+p100Search+'|'+p100Gub+'|'+regionIdP100;
     var p100Sig=rows.map(function(r){ return r.id+'|'+(r.isSel?'1':'0')+'|'+r.badge+'|'+r.time; }).join(',');
     var p100SameData = (feed.sig===p100Sig && listEl.querySelector('.train-row'));
     if(p100SameData){
@@ -7843,7 +7855,7 @@ try{
       if(!papan || !list) return;
       var hint = ensureHint();
       if(!hint) return;
-      try{ var _curCtx=''; var _onH=true; var _fbH=document.getElementById('p100-filter'); if(_fbH){ if(_fbH.className.indexOf('is-on')!==-1) _onH=true; else if(_fbH.className.indexOf('is-off')!==-1) _onH=false; } var _stH='ALL'; try{ _stH=localStorage.getItem('sbySelectedStation')||localStorage.getItem('sbyStation')||'ALL'; }catch(e){} var _srH=''; try{ var _siH=document.querySelector('input[placeholder*="Cari nomor"]'); if(_siH) _srH=(_siH.value||'').trim(); }catch(e){} var _gbH='all'; try{ _gbH=localStorage.getItem('sbyGubengFilter_lastSGU')||localStorage.getItem('sbyGubengFilter')||'all'; }catch(e){} _curCtx=(_onH?'on':'off')+'|'+_stH+'|'+_srH+'|'+_gbH; if(window.__p100Feed && window.__p100Feed.ctx && window.__p100Feed.ctx!==_curCtx){ hintConfirm=0; papan.classList.remove('p100-show-scroll-hint'); return; } }catch(e){}
+      try{ var _curCtx=''; var _onH=true; var _fbH=document.getElementById('p100-filter'); if(_fbH){ if(_fbH.className.indexOf('is-on')!==-1) _onH=true; else if(_fbH.className.indexOf('is-off')!==-1) _onH=false; } var _stH='ALL'; try{ _stH=localStorage.getItem('sbySelectedStation')||localStorage.getItem('sbyStation')||'ALL'; }catch(e){} var _srH=''; try{ var _siH=document.querySelector('input[placeholder*="Cari nomor"]'); if(_siH) _srH=(_siH.value||'').trim(); }catch(e){} var _gbH='all'; try{ _gbH=localStorage.getItem('sbyGubengFilter_lastSGU')||localStorage.getItem('sbyGubengFilter')||'all'; }catch(e){} _curCtx=(_onH?'on':'off')+'|'+_stH+'|'+_srH+'|'+_gbH+'|'+(window.__sbyRegionCurrent?(window.__sbyRegionCurrent()||''):''); if(window.__p100Feed && window.__p100Feed.ctx && window.__p100Feed.ctx!==_curCtx){ hintConfirm=0; papan.classList.remove('p100-show-scroll-hint'); return; } }catch(e){}
       var maxScroll = list.scrollHeight - list.clientHeight;
       if(maxScroll <= 1){
         hintConfirm=0;
