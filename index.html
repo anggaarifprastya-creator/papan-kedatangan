@@ -1654,7 +1654,7 @@ html:not(#__sby) .station-chain-scroll{
   scroll-snap-type:y proximity;
   scrollbar-gutter:auto;
   flex:0 0 auto;min-height:0;height:auto;max-height:100%;row-gap:10px;column-gap:10px;
-  padding-right:0;padding-bottom:0px;
+  padding-right:0;padding-bottom:2px;
   scrollbar-width:none;-ms-overflow-style:none;
 }
 @media (min-width:640px){html:not(#__sby) .station-chain-scroll{max-height:100%}}
@@ -9103,14 +9103,51 @@ function nudgeIndicator(){
   try{window.dispatchEvent(new Event('resize'));}catch(e){}
   requestAnimationFrame(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}});
 }
+function revealSelected(code){
+  try{
+    var sc=document.querySelector('#pilih-stasiun .station-chain-scroll');
+    var card=document.querySelector('#pilih-stasiun button.station-card[data-code="'+code+'"]');
+    if(sc&&card&&sc.clientHeight>0&&card.getBoundingClientRect().height>0){
+      var sRect=sc.getBoundingClientRect();
+      var cRect=card.getBoundingClientRect();
+      var top=cRect.top-sRect.top+sc.scrollTop;
+      var bottom=top+cRect.height;
+      if(top<sc.scrollTop-0.5)sc.scrollTop=top;
+      else if(bottom>sc.scrollTop+sRect.height+0.5){
+        var need=bottom-sRect.height;
+        var target=need;
+        var found=false;
+        var cards=sc.querySelectorAll('button.station-card');
+        for(var i=0;i<cards.length;i++){
+          var r=cards[i].getBoundingClientRect();
+          if(r.height<=0)continue;
+          var rowTop=r.top-sRect.top+sc.scrollTop;
+          if(rowTop>=need-0.5&&rowTop<=top+0.5&&(!found||rowTop<target)){target=rowTop;found=true;}
+        }
+        sc.scrollTop=target;
+      }
+    }
+  }catch(e){}
+  try{
+    var track=document.getElementById('sby-stasiun-track');
+    var btn=document.querySelector('.sby-stasiun-card[data-code="'+code+'"]');
+    if(track&&btn&&track.clientWidth>0&&btn.offsetWidth>0){
+      var bLeft=btn.offsetLeft;
+      var bRight=bLeft+btn.offsetWidth;
+      if(bLeft<track.scrollLeft-0.5)track.scrollLeft=Math.max(0,bLeft-6);
+      else if(bRight>track.scrollLeft+track.clientWidth+0.5)track.scrollLeft=bRight-track.clientWidth+6;
+    }
+  }catch(e){}
+}
 function applyRegion(id,stayHere){
   var savedY=window.scrollY||0;
   if(window.__sbyRegionSet)window.__sbyRegionSet(id);
   stampCards();
   updatePill();
-  try{var sc=document.querySelector('#pilih-stasiun .station-chain-scroll');if(sc)sc.scrollTop=0;}catch(e){}
   var list=window.__sbyRegionList?window.__sbyRegionList():[];
   var cur=currentStation();
+  var keep=!!(stayHere&&cur&&cur!=='ALL'&&list.indexOf(cur)!==-1);
+  if(!keep){try{var sc=document.querySelector('#pilih-stasiun .station-chain-scroll');if(sc)sc.scrollTop=0;}catch(e){}}
   if(id&&cur&&cur!=='ALL'&&list.length&&list.indexOf(cur)===-1){
     if(stayHere){
       var origScrollTo=window.scrollTo;
@@ -9129,6 +9166,8 @@ function applyRegion(id,stayHere){
         if(Math.abs((window.scrollY||0)-savedY)>0){try{window.scrollTo(0,savedY);}catch(e){}}
       });
     }
+  }else if(keep){
+    revealSelected(cur);
   }
   nudgeIndicator();
 }
@@ -9255,6 +9294,22 @@ function boot(){
       enforced=true;
       var id=window.__sbyRegionCurrent?window.__sbyRegionCurrent():null;
       if(id)applyRegion(id,false);
+      var now=currentStation();
+      var bootList=window.__sbyRegionList?window.__sbyRegionList():[];
+      if(now&&now!=='ALL'&&(!id||bootList.indexOf(now)!==-1)){
+        revealSelected(now);
+        try{
+          var bootTouched=false;
+          var bootSc=document.querySelector('#pilih-stasiun .station-chain-scroll');
+          if(bootSc&&document.fonts&&document.fonts.ready){
+            var markBootTouched=function(){bootTouched=true;};
+            bootSc.addEventListener('pointerdown',markBootTouched,{passive:true,once:true});
+            bootSc.addEventListener('touchstart',markBootTouched,{passive:true,once:true});
+            bootSc.addEventListener('wheel',markBootTouched,{passive:true,once:true});
+            document.fonts.ready.then(function(){try{if(!bootTouched&&currentStation()===now)revealSelected(now);}catch(e){}});
+          }
+        }catch(e){}
+      }
     }
   }
 }
