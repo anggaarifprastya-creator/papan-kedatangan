@@ -6,7 +6,7 @@ window.__SBY_STATION_ORDER = ["BBT","PC","LMG","DD","CME","IDO","BNW","KDA","TES
 window.__SBY_STATION_NAMES = {BBT:'Babat',PC:'Pucuk',LMG:'Lamongan',DD:'Duduk', CME:'Cerme', TES:'Tandes', SBI:'Surabaya Pasarturi', SB:'Surabaya Kota', SGU:'Surabaya Gubeng', WO:'Wonokromo', SPJ:'Sepanjang', WR:'Waru', GDG:'Gedangan', SDA:'Sidoarjo', PR:'Porong', BH:'Boharan', KRN:'Krian', KDN:'Kedinding', MR:'Mojokerto', PS:'Pasuruan', BG:'Bangil', LW:'Lawang', SGS:'Singosari', BMG:'Blimbing', ML:'Malang', MLK:'Malang Kotalama', KPN:'Kepanjen',IDO:'Indro',BNW:'Benowo',KDA:'Kandangan',TGA:'Tanggulangin',TLN:'Tulangan',TRK:'Tarik',PSI:'Pakisaji',NB:'Ngebruk',SBP:'Sumberpucung'};
 window.__SBY_STATION_COLORS = {BBT:'#84CC16',PC:'#B45309',LMG:'#7C3AED',DD:'#F59E0B', CME:'#0D9488',TES:'#4F46E5',SGU:'#FF7A00',SB:'#0369A1',SBI:'#A21CAF',WO:'#A78BFA',SPJ:'#34D399',WR:'#F472B6',GDG:'#65A30D',SDA:'#38BDF8',PR:'#EF4444',BH:'#4D7C0F',KRN:'#DB2777',KDN:'#155E75', MR:'#EAB308', PS:'#059669', BG:'#9333EA', LW:'#0891B2', SGS:'#15803D', BMG:'#BE123C', ML:'#1D4ED8', MLK:'#D946EF', KPN:'#9A3412',IDO:'#86198F',BNW:'#F97316',KDA:'#06B6D4',TGA:'#A855F7',TLN:'#14B8A6',TRK:'#22C55E',PSI:'#EC4899',NB:'#8B5CF6',SBP:'#F43F5E'};
 window.__SBY_TERMINUS_COUNTS = {BBT:3,PC:0,LMG:0,DD:0,SGU:23,SB:17,SBI:42,WO:0,SPJ:0,WR:0,SDA:3,PR:0,CME:0,TES:0,GDG:0,BH:0,KRN:0,KDN:0,MR:4,PS:2,BG:4,LW:0,SGS:0,BMG:0,ML:15,MLK:1,KPN:0,IDO:4,BNW:0,KDA:0,TGA:0,TLN:0,TRK:0,PSI:0,NB:0,SBP:0};
-window.__SBY_UPDATE_DATE = "19 Desember 2026"; // MASTER TANGGAL UPDATE — tiap pembaruan, ubah di sini saja, footer ngikutin otomatis.
+window.__SBY_UPDATE_DATE = "20 Desember 2026"; // MASTER TANGGAL UPDATE — tiap pembaruan, ubah di sini saja, footer ngikutin otomatis.
 window.__SBY_STATION_HEADER_NAMES = {BBT:"BABAT",PC:"PUCUK",LMG:"LAMONGAN",DD:"DUDUK",CME:"CERME",IDO:"INDRO",BNW:"BENOWO",KDA:"KANDANGAN",TES:"TANDES",SBI:"SURABAYA PASARTURI",SB:"SURABAYA KOTA",SGU:"SURABAYA GUBENG",WO:"WONOKROMO",SPJ:"SEPANJANG",WR:"WARU",GDG:"GEDANGAN",SDA:"SIDOARJO",TGA:"TANGGULANGIN",PR:"PORONG",TLN:"TULANGAN",BH:"BOHARAN",KRN:"KRIAN",KDN:"KEDINDING",TRK:"TARIK",MR:"MOJOKERTO",PS:"PASURUAN",BG:"BANGIL",LW:"LAWANG",SGS:"SINGOSARI",BMG:"BLIMBING",ML:"MALANG",MLK:"MALANG KOTALAMA",PSI:"PAKISAJI",KPN:"KEPANJEN",NB:"NGEBRUK",SBP:"SUMBERPUCUNG"};
 (function(){
 var _mode='device',_serverAnchor=0,_perfAnchor=0,_syncing=false,_lastSync=-1e12;
@@ -6145,8 +6145,118 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
   var indicatorAnimating = false;
   var indicatorCorrectTimer = null;
   var indicatorTicking = false;
+  var _pendingIndicatorOnShow = false;
+  var _pendingIndicatorCode = '';
+  var _pendingIndicatorFromX = 0;
+  var _pendingIndicatorFromW = 0;
+  var _pendingIndicatorFromCode = '';
+  var _pendingIndicatorReleaseTimer = null;
+  var _pendingIndicatorShownAt = 0;
+  function isStationBarShownForIndicator(){
+    try{
+      var _h = document.documentElement;
+      if(_h.classList.contains('sby-stasiun-floating-collapsed')) return false;
+      if(_h.classList.contains('sby-mode-filter')) return false;
+      if(_h.classList.contains('sby-stasiun-floating-shown')) return true;
+      if(typeof isDesktopPortrait === 'function' && isDesktopPortrait()) return true;
+    }catch(e){}
+    return false;
+  }
+  function shouldHoldIndicatorForShow(){
+    try{
+      var _h = document.documentElement;
+      if(!_h.classList.contains('sby-stasiun-floating-waiting')) return false;
+      if(_h.classList.contains('sby-stasiun-floating-collapsed')) return false;
+      if(_h.classList.contains('sby-mode-filter')) return false;
+      if(typeof isDesktopPortrait === 'function' && isDesktopPortrait()) return false;
+      return true;
+    }catch(e){}
+    return false;
+  }
+  function cancelPendingIndicatorRelease(){
+    clearTimeout(_pendingIndicatorReleaseTimer);
+    _pendingIndicatorReleaseTimer = null;
+    _pendingIndicatorShownAt = 0;
+  }
+  function schedulePendingIndicatorRelease(){
+    if(!_pendingIndicatorOnShow || _pendingIndicatorReleaseTimer) return false;
+    if(!isStationBarShownForIndicator()) return false;
+    try{
+      var _indSched = document.getElementById('sby-stasiun-indicator');
+      if(_indSched){
+        if(_indSched._stationAutoCancelled) _indSched._stationAutoCancelled.cancelled = true;
+        if(_indSched._autoRaf) cancelAnimationFrame(_indSched._autoRaf);
+      }
+      autoSwipeLock = false;
+      clearTimeout(autoSwipeLockTimer);
+    }catch(e){}
+    _pendingIndicatorShownAt = Date.now();
+    _pendingIndicatorReleaseTimer = setTimeout(function(){
+      _pendingIndicatorReleaseTimer = null;
+      releasePendingIndicatorOnShow();
+    }, 660);
+    return true;
+  }
+  function releasePendingIndicatorOnShow(){
+    if(!_pendingIndicatorOnShow) return false;
+    if(!isStationBarShownForIndicator()) return false;
+    if(typeof _stationTouching !== 'undefined' && _stationTouching && _pendingIndicatorShownAt && Date.now() - _pendingIndicatorShownAt < 2500){
+      clearTimeout(_pendingIndicatorReleaseTimer);
+      _pendingIndicatorReleaseTimer = setTimeout(function(){
+        _pendingIndicatorReleaseTimer = null;
+        releasePendingIndicatorOnShow();
+      }, 150);
+      return false;
+    }
+    cancelPendingIndicatorRelease();
+    _pendingIndicatorOnShow = false;
+    _pendingIndicatorCode = '';
+    try{
+      var _ind = document.getElementById('sby-stasiun-indicator');
+      if(_ind){
+        if(_ind._stationAutoCancelled) _ind._stationAutoCancelled.cancelled = true;
+        if(_ind._autoRaf) cancelAnimationFrame(_ind._autoRaf);
+        _ind.style.transition = '';
+        _ind._lastX = _pendingIndicatorFromX;
+        _ind._pendingX = null;
+      }
+      autoSwipeLock = false;
+      clearTimeout(autoSwipeLockTimer);
+    }catch(e){}
+    indicatorAnimating = false;
+    try{
+      if(typeof isActiveFullyVisible === 'function' && !isActiveFullyVisible()){
+        var _didSwipe = ensureActiveVisible();
+        if(_didSwipe) return true;
+      }
+    }catch(e){}
+    updateIndicator(true);
+    return true;
+  }
   function updateIndicator(animate){
     try{
+      if(_pendingIndicatorOnShow){
+        try{
+          var _fromCard = _pendingIndicatorFromCode ? document.querySelector('.sby-stasiun-card[data-code="' + _pendingIndicatorFromCode + '"]') : null;
+          var _indP = document.getElementById('sby-stasiun-indicator');
+          var _trackP = document.getElementById('sby-stasiun-track');
+          if(_fromCard && _fromCard.offsetWidth && _indP && _trackP){
+            var _fxP = _fromCard.offsetLeft - _trackP.scrollLeft - 3;
+            _pendingIndicatorFromX = _fxP;
+            _pendingIndicatorFromW = _fromCard.offsetWidth + 6;
+            _indP.style.transition = 'none';
+            _indP.style.width = _pendingIndicatorFromW + 'px';
+            _indP.style.transformOrigin = 'left';
+            _indP.style.transform = 'translateX(' + _fxP + 'px) scaleX(1)';
+            _indP._lastX = _fxP;
+          }
+        }catch(e){}
+        if(isStationBarShownForIndicator()){
+          if(_pendingIndicatorShownAt && Date.now() - _pendingIndicatorShownAt >= 660) releasePendingIndicatorOnShow();
+          else schedulePendingIndicatorRelease();
+        }
+        return;
+      }
 
       if(animate === false && typeof autoSwipeLock !== 'undefined' && autoSwipeLock) return;
       var ind = document.getElementById('sby-stasiun-indicator');
@@ -6289,6 +6399,7 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
   
   function animateAutoSwipe(){
     try{
+      if(_pendingIndicatorOnShow) return false;
       var track = document.getElementById('sby-stasiun-track');
       var ind = document.getElementById('sby-stasiun-indicator');
       var active = getStationFocusCard();
@@ -6400,9 +6511,47 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
 
     try{
       if(isClick){
+        if(_pendingIndicatorOnShow){
+          cancelPendingIndicatorRelease();
+          _pendingIndicatorOnShow = false;
+          _pendingIndicatorCode = '';
+          try{
+            var _indClick = document.getElementById('sby-stasiun-indicator');
+            if(_indClick){ _indClick.style.transition = ''; _indClick._lastX = _pendingIndicatorFromX; _indClick._pendingX = null; }
+          }catch(e){}
+          indicatorAnimating = false;
+        }
         try{ var _cur = getStationFocusCard(); if(_cur) _prevStationCode = _cur.getAttribute('data-code') || ''; }catch(e){}
         try{ noteStationClick(focusCode || ''); }catch(e){}
       }
+      var _forcedRegionSnap = false;
+      try{
+        if(!isClick && focusCode && window.__sbyRegionForcedCode === focusCode && window.__sbyRegionForcedAt && (Date.now() - window.__sbyRegionForcedAt < 4000) && codes.indexOf(focusCode) !== -1){
+          _forcedRegionSnap = true;
+          window.__sbyRegionForcedCode = '';
+          window.__sbyRegionForcedAt = 0;
+        }
+      }catch(e){}
+      var _holdForShow = false;
+      var _holdFromX = _pendingIndicatorFromX;
+      var _holdFromW = _pendingIndicatorFromW;
+      var _holdFromCode = _pendingIndicatorFromCode;
+      try{
+        var _recentCardClick = !isClick && window._sbyStationClickedAt && (Date.now() - window._sbyStationClickedAt < 2500);
+        if(!_forcedRegionSnap && codes.length && shouldHoldIndicatorForShow() && (_pendingIndicatorOnShow || _recentCardClick)){
+          var _prevCard = getStationFocusCard();
+          var _indHold = document.getElementById('sby-stasiun-indicator');
+          var _barHold = document.getElementById('sby-stasiun-floating');
+          if(_indHold && _barHold){
+            _holdForShow = true;
+            if(!_pendingIndicatorOnShow){
+              _holdFromX = _indHold.getBoundingClientRect().left - _barHold.getBoundingClientRect().left;
+              _holdFromW = _prevCard ? (_prevCard.offsetWidth + 6) : (_indHold.getBoundingClientRect().width || 0);
+              _holdFromCode = _prevCard ? (_prevCard.getAttribute('data-code') || '') : '';
+            }
+          }
+        }
+      }catch(e){}
       var _focus = (focusCode && codes.indexOf(focusCode) !== -1) ? focusCode : (codes[0] || '');
       _stationFocusCode = _focus;
       var cards = document.querySelectorAll('.sby-stasiun-card');
@@ -6413,10 +6562,114 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
       });
       updateStationMiniLabel(codes);
       if(!codes.length){
+        cancelPendingIndicatorRelease();
+        _pendingIndicatorOnShow = false;
+        _pendingIndicatorCode = '';
         try{ var _ind0 = document.getElementById('sby-stasiun-indicator'); if(_ind0) _ind0.style.opacity = '0'; }catch(e){}
         return;
       }
+      if(_forcedRegionSnap){
+        try{
+          cancelPendingIndicatorRelease();
+          _pendingIndicatorOnShow = false;
+          _pendingIndicatorCode = '';
+          _pendingIndicatorFromCode = '';
+          var _indF = document.getElementById('sby-stasiun-indicator');
+          var _trackF = document.getElementById('sby-stasiun-track');
+          var _targetF = getStationFocusCard();
+          if(_indF && _trackF && _targetF){
+            if(_indF._stationAutoCancelled) _indF._stationAutoCancelled.cancelled = true;
+            if(_indF._autoRaf) cancelAnimationFrame(_indF._autoRaf);
+            _indF._animGen = (_indF._animGen || 0) + 1;
+            clearTimeout(_indF._shrinkT); clearTimeout(_indF._stretchT); clearTimeout(_indF._clearTransT); clearTimeout(_indF._correctClearT); clearTimeout(_indF._t); clearTimeout(indicatorCorrectTimer);
+            _indF.classList.remove('shrink-fast');
+            indicatorAnimating = false;
+            var _aLeftF = _targetF.offsetLeft;
+            var _aRightF = _aLeftF + _targetF.offsetWidth;
+            var _vLeftF = _trackF.scrollLeft;
+            var _vRightF = _vLeftF + _trackF.clientWidth;
+            if(_aLeftF < _vLeftF - 2 || _aRightF > _vRightF + 2){
+              var _targetScrollF = _vLeftF;
+              if(_aLeftF < _vLeftF) _targetScrollF = Math.max(0, _aLeftF - 6);
+              else if(_aRightF > _vRightF) _targetScrollF = _aRightF - _trackF.clientWidth + 6;
+              _targetScrollF = Math.max(0, Math.min(Math.max(0, _trackF.scrollWidth - _trackF.clientWidth), _targetScrollF));
+              _trackF.scrollLeft = _targetScrollF;
+            }
+            var _xF = _targetF.offsetLeft - _trackF.scrollLeft - 3;
+            var _wF = _targetF.offsetWidth + 6;
+            _pendingIndicatorFromX = _xF;
+            _pendingIndicatorFromW = _wF;
+            _indF.style.opacity = '1';
+            _indF.style.transition = 'none';
+            _indF.style.width = _wF + 'px';
+            _indF.style.transformOrigin = 'left';
+            _indF.style.transform = 'translateX(' + _xF + 'px) scaleX(1)';
+            _indF._lastX = _xF;
+            _indF._pendingX = _xF;
+            void _indF.offsetWidth;
+            _indF.style.transition = '';
+          }
+        }catch(e){}
+        clearTimeout(setActiveScrollTimer);
+        return;
+      }
+      if(_holdForShow){
+        try{
+          var _ind2 = document.getElementById('sby-stasiun-indicator');
+          if(_ind2){
+            if(_ind2._stationAutoCancelled) _ind2._stationAutoCancelled.cancelled = true;
+            if(_ind2._autoRaf) cancelAnimationFrame(_ind2._autoRaf);
+            _ind2._animGen = (_ind2._animGen || 0) + 1;
+            clearTimeout(_ind2._shrinkT); clearTimeout(_ind2._stretchT); clearTimeout(_ind2._clearTransT); clearTimeout(_ind2._correctClearT); clearTimeout(_ind2._t); clearTimeout(indicatorCorrectTimer);
+            _ind2.classList.remove('shrink-fast');
+            cancelPendingIndicatorRelease();
+            _pendingIndicatorOnShow = true;
+            _pendingIndicatorCode = _focus;
+            _pendingIndicatorFromX = _holdFromX;
+            _pendingIndicatorFromW = _holdFromW;
+            _pendingIndicatorFromCode = _holdFromCode;
+            indicatorAnimating = false;
+            _ind2.style.opacity = '1';
+            _ind2.style.transition = 'none';
+            _ind2.style.width = _holdFromW + 'px';
+            _ind2.style.transformOrigin = 'left';
+            _ind2.style.transform = 'translateX(' + _holdFromX + 'px) scaleX(1)';
+            _ind2._lastX = _holdFromX;
+            _ind2._pendingX = null;
+            void _ind2.offsetWidth;
+            try{
+              var _trackHold = document.getElementById('sby-stasiun-track');
+              var _targetHold = getStationFocusCard();
+              if(_trackHold && _targetHold){
+                var _aLeftH = _targetHold.offsetLeft;
+                var _aRightH = _aLeftH + _targetHold.offsetWidth;
+                var _vLeftH = _trackHold.scrollLeft;
+                var _vRightH = _vLeftH + _trackHold.clientWidth;
+                if(_aLeftH < _vLeftH - 2 || _aRightH > _vRightH + 2){
+                  var _targetScrollH = _vLeftH;
+                  if(_aLeftH < _vLeftH) _targetScrollH = Math.max(0, _aLeftH - 6);
+                  else if(_aRightH > _vRightH) _targetScrollH = _aRightH - _trackHold.clientWidth + 6;
+                  _targetScrollH = Math.max(0, Math.min(Math.max(0, _trackHold.scrollWidth - _trackHold.clientWidth), _targetScrollH));
+                  _trackHold.scrollLeft = _targetScrollH;
+                }
+                var _fromHold = _pendingIndicatorFromCode ? document.querySelector('.sby-stasiun-card[data-code="' + _pendingIndicatorFromCode + '"]') : null;
+                if(_fromHold && _fromHold.offsetWidth){
+                  var _fxHold = _fromHold.offsetLeft - _trackHold.scrollLeft - 3;
+                  _pendingIndicatorFromX = _fxHold;
+                  _pendingIndicatorFromW = _fromHold.offsetWidth + 6;
+                  _ind2.style.width = _pendingIndicatorFromW + 'px';
+                  _ind2.style.transform = 'translateX(' + _fxHold + 'px) scaleX(1)';
+                  _ind2._lastX = _fxHold;
+                }
+              }
+            }catch(e){}
+          }
+        }catch(e){}
+      }
       clearTimeout(setActiveScrollTimer);
+      if(_holdForShow){
+        return;
+      }
       if(!isActiveFullyVisible()){
         var didSwipe = ensureActiveVisible();
         if(!didSwipe){
@@ -6611,6 +6864,7 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
   }
     function ensureStasiunActiveVisible(){
     try{
+      if(_pendingIndicatorOnShow) return;
       var track = document.getElementById('sby-stasiun-track');
       if(!track) return;
       var active = null;
@@ -6631,8 +6885,10 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
       else if(aRight > vRight) target = aRight - track.clientWidth + 6;
       target = Math.max(0, Math.min(Math.max(0, track.scrollWidth - track.clientWidth), target));
       track.scrollLeft = target;
-      requestAnimationFrame(function(){ try{ updateIndicator(false); }catch(e){} });
-      setTimeout(function(){ try{ updateIndicator(false); }catch(e){} }, 700);
+      if(!_pendingIndicatorOnShow){
+        requestAnimationFrame(function(){ try{ updateIndicator(false); }catch(e){} });
+        setTimeout(function(){ try{ updateIndicator(false); }catch(e){} }, 700);
+      }
     }catch(e){}
   }
   function applyVisibility(){
@@ -6640,6 +6896,7 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
     try{
       if(isWadahKartuTerlihat()){
         clearTimeout(visibilityTimer);
+        cancelPendingIndicatorRelease();
         var _html = document.documentElement;
 
         if(!_html.classList.contains('sby-stasiun-floating-waiting')){
@@ -6670,12 +6927,12 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
 
     var shouldHide = !_boardAny;
 
-    if(shouldHide === lastShouldHide) return;
+    if(shouldHide === lastShouldHide){ if(!shouldHide) schedulePendingIndicatorRelease(); return; }
     clearTimeout(visibilityTimer);
     lastShouldHide = shouldHide;
     var htmlEl = document.documentElement;
     if(shouldHide){
-
+      cancelPendingIndicatorRelease();
       htmlEl.classList.add('sby-stasiun-floating-waiting');
       htmlEl.classList.remove('sby-stasiun-floating-shown');
       if(htmlEl.classList.contains('sby-mode-filter')){
@@ -6687,11 +6944,12 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
       if(htmlEl.classList.contains('sby-mode-filter')){
         htmlEl.classList.remove('sby-mode-filter'); updateModeBadge();
         try{ void htmlEl.offsetHeight; }catch(e){}
-        requestAnimationFrame(function(){ htmlEl.classList.remove('sby-stasiun-floating-waiting'); htmlEl.classList.add('sby-stasiun-floating-shown'); try{ ensureStasiunActiveVisible(); }catch(e){} });
+        requestAnimationFrame(function(){ htmlEl.classList.remove('sby-stasiun-floating-waiting'); htmlEl.classList.add('sby-stasiun-floating-shown'); try{ ensureStasiunActiveVisible(); }catch(e){} try{ schedulePendingIndicatorRelease(); }catch(e){} });
       } else {
         htmlEl.classList.remove('sby-stasiun-floating-waiting');
         htmlEl.classList.add('sby-stasiun-floating-shown');
         try{ ensureStasiunActiveVisible(); }catch(e){}
+        try{ schedulePendingIndicatorRelease(); }catch(e){}
       }
     }
   }
@@ -6884,6 +7142,7 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
       (function(){
         var _stDownX = 0;
         function _cancelStationAuto(){
+          if(_pendingIndicatorOnShow) return;
           try{
             var _indS = document.getElementById('sby-stasiun-indicator');
             if(_indS && _indS._stationAutoCancelled) _indS._stationAutoCancelled.cancelled = true;
@@ -6891,6 +7150,9 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
             var _trS = document.getElementById('sby-stasiun-track');
             if(_trS) _trS.classList.remove('is-auto-swiping');
             indicatorAnimating = false;
+            cancelPendingIndicatorRelease();
+            _pendingIndicatorOnShow = false;
+            _pendingIndicatorCode = '';
             autoSwipeLock = false;
             try{ clearTimeout(autoSwipeLockTimer); }catch(e){}
             try{
@@ -9159,7 +9421,8 @@ function applyRegion(id,stayHere){
       window.scrollTo=blockedScrollTo;
       setTimeout(function(){if(window.scrollTo===blockedScrollTo)window.scrollTo=origScrollTo;},500);
     }
-    moveTo(list[0]);
+    try{window.__sbyRegionForcedCode=list[0];window.__sbyRegionForcedAt=Date.now();}catch(e){}
+    if(!moveTo(list[0])){try{window.__sbyRegionForcedCode='';window.__sbyRegionForcedAt=0;}catch(e){}}
     if(stayHere){
       if(Math.abs((window.scrollY||0)-savedY)>0){try{window.scrollTo(0,savedY);}catch(e){}}
       requestAnimationFrame(function(){
