@@ -2508,15 +2508,36 @@ html:not(#__sby) #pilih-stasiun .station-chain-wrap{flex:1 1 auto;min-height:0;o
 </script>
 
   <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://anggaarifprastya-creator.github.io/papan-kedatangan/">
   <meta name="description" content="Papan kedatangan kereta api Gerbangkertosusila, Pasuruan, dan Malang Raya: jadwal tiba, stasiun, dan status kereta.">
   <meta property="og:description" content="Papan kedatangan kereta api Gerbangkertosusila, Pasuruan, dan Malang Raya: jadwal tiba, stasiun, dan status kereta.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FF7A00'/%3E%3Cpath d='M18 42h28M20 42V18c0-2.2 1.8-4 4-4h16c2.2 0 4 1.8 4 4v24M24 28h16M26 34h4M34 34h4M26 40h4M34 40h4' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Papan Kedatangan Kereta Api Gerbangkertosusila, Pasuruan, dan Malang Raya">
   <meta property="og:locale" content="id_ID">
-<meta property="og:image" content="./icon-512.png">
+  <meta property="og:url" content="https://anggaarifprastya-creator.github.io/papan-kedatangan/">
+  <meta property="og:image" content="https://anggaarifprastya-creator.github.io/papan-kedatangan/icon-512.png">
 
   <title>Papan Kedatangan Kereta Api Gerbangkertosusila, Pasuruan, dan Malang Raya</title>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Papan Kedatangan Kereta Api Gerbangkertosusila, Pasuruan, dan Malang Raya",
+  "url": "https://anggaarifprastya-creator.github.io/papan-kedatangan/",
+  "description": "Papan kedatangan kereta api 36 stasiun wilayah Gerbangkertosusila, Pasuruan, dan Malang Raya berdasarkan GAPEKA 2026: jadwal tiba, stasiun, dan status kereta.",
+  "applicationCategory": "TravelApplication",
+  "operatingSystem": "Web",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "id-ID",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "IDR"
+  }
+}
+  </script>
 
   
 
@@ -6155,6 +6176,7 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
   var _pendingIndicatorFromCode = '';
   var _pendingIndicatorReleaseTimer = null;
   var _pendingIndicatorShownAt = 0;
+  var _indicatorFromCode = '';
   function isStationBarShownForIndicator(){
     try{
       var _h = document.documentElement;
@@ -6421,7 +6443,40 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
       var distScroll = Math.abs(targetScroll - startScroll);
       if(distScroll < 2) return false;
       var scrollDur = Math.min(420, Math.round(160 + distScroll * 0.45));
-      setAutoSwipeLock(scrollDur + 200);
+      var _oldCard = null;
+      var _holdX = null;
+      var _holdW = 0;
+      var _baseW = 0;
+      var _stretchDir = 1;
+      try{
+        var _fromCode = _indicatorFromCode || _pendingIndicatorFromCode || '';
+        _indicatorFromCode = '';
+        _pendingIndicatorFromCode = '';
+        if(_fromCode){
+          var _fromCard = document.querySelector('.sby-stasiun-card[data-code="' + _fromCode + '"]');
+          if(_fromCard && _fromCard !== active && _fromCard.offsetWidth){
+            var _visCards = [];
+            document.querySelectorAll('.sby-stasiun-card').forEach(function(c){ if(c.offsetWidth) _visCards.push(c); });
+            var _ai = _visCards.indexOf(active);
+            var _fi = _visCards.indexOf(_fromCard);
+            var _fromLeft = _fromCard.offsetLeft;
+            var _fromRight = _fromLeft + _fromCard.offsetWidth;
+            var _fromX = _fromLeft - startScroll - 3;
+            var _indX = (typeof ind._lastX === 'number') ? ind._lastX : _fromX;
+            try{ var _mF = (ind.style.transform || '').match(/translateX\((-?\d+(?:\.\d+)?)px\)/); if(_mF) _indX = parseFloat(_mF[1]); }catch(e){}
+            if(_ai !== -1 && Math.abs(_fi - _ai) === 1 && _fromRight > startScroll && _fromLeft < startScroll + track.clientWidth && _fromRight > targetScroll && _fromLeft < targetScroll + track.clientWidth && Math.abs(_indX - _fromX) <= 24){
+              _oldCard = _fromCard;
+              _holdX = _indX;
+              _baseW = _fromCard.offsetWidth + 6;
+              _holdW = _baseW;
+              try{ var _curW = ind.getBoundingClientRect().width; if(_curW > _holdW) _holdW = Math.min(_curW, _baseW + 48); }catch(e){}
+              _stretchDir = _ai < _fi ? 1 : -1;
+            }
+          }
+        }
+      }catch(e){}
+      var _shrinkDur = _oldCard ? 450 : 0;
+      setAutoSwipeLock(scrollDur + _shrinkDur + 200);
       if(ind._stationAutoCancelled) ind._stationAutoCancelled.cancelled = true;
       var _stationToken = {cancelled:false};
       ind._stationAutoCancelled = _stationToken;
@@ -6431,6 +6486,15 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
       if(ind._autoRaf) cancelAnimationFrame(ind._autoRaf);
       clearTimeout(ind._shrinkT);
       clearTimeout(indicatorCorrectTimer);
+      if(_oldCard){
+        ind.style.transition = 'none';
+        ind.style.opacity = '1';
+        ind.style.width = _holdW + 'px';
+        ind.style.transformOrigin = 'left';
+        ind.style.transform = 'translateX(' + _holdX + 'px) scaleX(1)';
+        ind._lastX = _holdX;
+        ind._pendingX = null;
+      }
       var startTime = performance.now();
       function step(now){
         if(_stationToken.cancelled) return;
@@ -6438,15 +6502,57 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
         var tt = Math.min(1, (now - startTime) / scrollDur);
         var e = easeOutCubic(tt);
         track.scrollLeft = startScroll + (targetScroll - startScroll) * e;
+        if(_oldCard){
+          var _eS = tt * tt * (3 - 2 * tt);
+          var _sw = _holdW + ((_baseW + 48) - _holdW) * _eS;
+          var _sx = _stretchDir > 0 ? _holdX : _holdX + _holdW - _sw;
+          ind.style.transition = 'none';
+          ind.style.opacity = '1';
+          ind.style.width = _sw + 'px';
+          ind.style.transformOrigin = 'left';
+          ind.style.transform = 'translateX(' + _sx + 'px) scaleX(1)';
+          ind._lastX = _sx;
+          ind._pendingX = null;
+        }
         if(tt < 1){ ind._autoRaf = requestAnimationFrame(step); return; }
         track.scrollLeft = targetScroll;
-        indicatorAnimating = false;
-
-        requestAnimationFrame(function(){
+        if(!_oldCard){
+          indicatorAnimating = false;
+          requestAnimationFrame(function(){
+            if(_stationToken.cancelled) return;
+            if(typeof _stationFocusGen !== 'undefined' && _animGenSt !== _stationFocusGen) return;
+            updateIndicator(true);
+          });
+          return;
+        }
+        var _fromStretchW = _baseW + 48;
+        var _fromStretchX = _stretchDir > 0 ? _holdX : _holdX + _holdW - _fromStretchW;
+        var _shrinkStart = null;
+        function shrinkBack(now2){
           if(_stationToken.cancelled) return;
-          if(typeof _stationFocusGen !== 'undefined' && _animGenSt !== _stationFocusGen) return;
-          updateIndicator(true);
-        });
+          if(typeof _stationFocusGen !== 'undefined' && _animGenSt !== _stationFocusGen){ _stationToken.cancelled = true; return; }
+          if(_shrinkStart === null) _shrinkStart = now2;
+          var _tt2 = Math.min(1, (now2 - _shrinkStart) / _shrinkDur);
+          var _e2 = _tt2 * _tt2 * (3 - 2 * _tt2);
+          var _destX = active.offsetLeft - track.scrollLeft - 3;
+          var _destW = active.offsetWidth + 6;
+          var _x2 = _fromStretchX + (_destX - _fromStretchX) * _e2;
+          var _w2 = _fromStretchW + (_destW - _fromStretchW) * _e2;
+          ind.style.transition = 'none';
+          ind.style.opacity = '1';
+          ind.style.width = _w2 + 'px';
+          ind.style.transformOrigin = 'left';
+          ind.style.transform = 'translateX(' + _x2 + 'px) scaleX(1)';
+          ind._lastX = _x2;
+          ind._pendingX = null;
+          if(_tt2 < 1){ ind._autoRaf = requestAnimationFrame(shrinkBack); return; }
+          ind._lastX = _destX;
+          ind._pendingX = _destX;
+          void ind.offsetWidth;
+          ind.style.transition = '';
+          indicatorAnimating = false;
+        }
+        ind._autoRaf = requestAnimationFrame(shrinkBack);
       }
       ind._autoRaf = requestAnimationFrame(step);
       return true;
@@ -6556,6 +6662,11 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
         }
       }catch(e){}
       var _focus = (focusCode && codes.indexOf(focusCode) !== -1) ? focusCode : (codes[0] || '');
+      try{
+        var _prevFocusCard = getStationFocusCard();
+        var _prevFocusCode = _prevFocusCard ? (_prevFocusCard.getAttribute('data-code') || '') : '';
+        if(_prevFocusCode && _focus && _prevFocusCode !== _focus) _indicatorFromCode = _prevFocusCode;
+      }catch(e){}
       _stationFocusCode = _focus;
       var cards = document.querySelectorAll('.sby-stasiun-card');
       cards.forEach(function(c){
@@ -6577,6 +6688,7 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
           _pendingIndicatorOnShow = false;
           _pendingIndicatorCode = '';
           _pendingIndicatorFromCode = '';
+          _indicatorFromCode = '';
           var _indF = document.getElementById('sby-stasiun-indicator');
           var _trackF = document.getElementById('sby-stasiun-track');
           var _targetF = getStationFocusCard();
@@ -6681,6 +6793,7 @@ if(_last) document.documentElement.classList.remove('sby-station-scrolling');
           }, 60);
         }
       } else {
+        _indicatorFromCode = '';
         requestAnimationFrame(function(){ updateIndicator(true); });
       }
     }catch(e){}
