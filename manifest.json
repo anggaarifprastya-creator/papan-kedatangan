@@ -13,8 +13,8 @@
     "standalone"
   ],
   "orientation": "portrait",
-  "background_color": "#F8FAFC",
-  "theme_color": "#F8FAFC",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
   "categories": [
     "travel",
     "utilities"
