@@ -54,6 +54,11 @@ html[data-sby-region="favorit"] .station-card.sby-is-favorite,html[data-sby-regi
 #pilih-stasiun .station-card{-webkit-touch-callout:none}
 html body .station-card.sby-is-favorite .station-code::after{content:"";display:inline-block;width:15px;height:15px;margin-left:7px;margin-top:3px;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon fill='%23F59E0B' points='12 2.5 15.1 8.3 21.5 9.3 16.9 14.1 18 21 12 17.8 6 21 7.1 14.1 2.5 9.3 8.9 8.3'/%3E%3C/svg%3E") center/contain no-repeat}
 html body .station-card.sby-fav-pressing{background:rgba(245,158,11,.10)}
+html body .station-card .sby-fav-drag-handle{display:none;position:absolute;right:0;bottom:0;width:38px;height:38px;border-radius:12px;touch-action:none;cursor:grab;-webkit-touch-callout:none;background-image:radial-gradient(circle at 15px 15px,#94A3B8 1.8px,transparent 1.9px),radial-gradient(circle at 23px 15px,#94A3B8 1.8px,transparent 1.9px),radial-gradient(circle at 15px 23px,#94A3B8 1.8px,transparent 1.9px),radial-gradient(circle at 23px 23px,#94A3B8 1.8px,transparent 1.9px);background-repeat:no-repeat;opacity:.55}
+html[data-sby-region="favorit"] body .station-card.sby-is-favorite .sby-fav-drag-handle{display:block}
+html.dark body .station-card .sby-fav-drag-handle,html[data-theme="dark"] body .station-card .sby-fav-drag-handle{opacity:.8}
+html body .station-card.sby-fav-dragging{opacity:.82;z-index:6;transition:none;background:var(--surface,#FFFFFF);border-radius:14px;box-shadow:0 14px 30px rgba(15,23,42,.18);cursor:grabbing}
+html body .station-card.sby-fav-dragging .sby-fav-drag-handle{cursor:grabbing;opacity:.95}
 @keyframes sbyFavPop{0%{transform:scale(1)}40%{transform:scale(1.035)}100%{transform:scale(1)}}
 html body .station-card.sby-fav-pop{animation:sbyFavPop .32s ease}
 html[data-sby-region="gresik"] .station-card[data-code]:not([data-code="DD"]):not([data-code="CME"]):not([data-code="IDO"]),html[data-sby-region="gresik"] .sby-stasiun-card[data-code]:not([data-code="DD"]):not([data-code="CME"]):not([data-code="IDO"]){display:none} html[data-sby-region="surabaya"] .station-card[data-code]:not([data-code="BNW"]):not([data-code="KDA"]):not([data-code="TES"]):not([data-code="SBI"]):not([data-code="SB"]):not([data-code="SGU"]):not([data-code="WO"]),html[data-sby-region="surabaya"] .sby-stasiun-card[data-code]:not([data-code="BNW"]):not([data-code="KDA"]):not([data-code="TES"]):not([data-code="SBI"]):not([data-code="SB"]):not([data-code="SGU"]):not([data-code="WO"]){display:none}
@@ -142,6 +147,7 @@ window.__sbyFavorites=function(){return favorites.slice();};
 window.__sbyFavoriteHas=function(code){return favorites.indexOf(String(code||'').trim().toUpperCase())!==-1;};
 window.__sbyFavoriteToggle=function(code){code=String(code||'').trim().toUpperCase();if(order.indexOf(code)===-1)return null;var ix=favorites.indexOf(code);var added=ix===-1;if(added){favorites.push(code);}else{favorites.splice(ix,1);}try{localStorage.setItem(FAV_KEY,JSON.stringify(favorites));}catch(e){}syncFavRegion();return {code:code,added:added,favorites:favorites.slice()};};
 window.__sbyFavoritesReset=function(){favorites=[];try{localStorage.setItem(FAV_KEY,'[]');}catch(e){}syncFavRegion();return [];};
+window.__sbyFavoritesSetOrder=function(list){var next=[];if(Array.isArray(list)){for(var i=0;i<list.length;i++){var c=String(list[i]||'').trim().toUpperCase();if(favorites.indexOf(c)!==-1&&next.indexOf(c)===-1)next.push(c);}}for(var j=0;j<favorites.length;j++){if(next.indexOf(favorites[j])===-1)next.push(favorites[j]);}favorites=next;try{localStorage.setItem(FAV_KEY,JSON.stringify(favorites));}catch(e){}syncFavRegion();return favorites.slice();};
 window.__sbyRegionBeforeFavorit=function(){return prevLoaded?prevRegion:null;};
 window.__sbyRegionCurrent=function(){return current;};
 window.__sbyRegionList=function(){var r=regionById(current);return r?r.codes.slice():order.slice();};
@@ -9814,7 +9820,7 @@ function regionBlockArm(){
 function regionById(id){for(var i=0;i<REGIONS.length;i++){if(REGIONS[i].id===id)return REGIONS[i];}return null;}
 function stampCards(){
   try{
-    var favs=window.__sbyFavorites?window.__sbyFavorites():[];
+    var favs=(typeof favDrag!=='undefined'&&favDrag)?favDrag.order.slice():(window.__sbyFavorites?window.__sbyFavorites():[]);
     var cards=document.querySelectorAll('#pilih-stasiun button.station-card');
     for(var i=0;i<cards.length;i++){
       var code=(cards[i].getAttribute('data-code')||'').trim().toUpperCase();
@@ -9827,6 +9833,9 @@ function stampCards(){
       cards[i].classList.toggle('sby-is-favorite',favIdx!==-1);
       if(favIdx!==-1){if(cards[i].style.getPropertyValue('--sby-fav-order')!==String(favIdx))cards[i].style.setProperty('--sby-fav-order',favIdx);}
       else if(cards[i].style.getPropertyValue('--sby-fav-order'))cards[i].style.removeProperty('--sby-fav-order');
+      var favHandle=cards[i].querySelector('.sby-fav-drag-handle');
+      if(favIdx!==-1&&!favHandle){favHandle=document.createElement('span');favHandle.className='sby-fav-drag-handle';favHandle.setAttribute('aria-hidden','true');favHandle.setAttribute('title','Seret untuk ubah urutan');cards[i].appendChild(favHandle);}
+      else if(favIdx===-1&&favHandle&&favHandle.parentNode){favHandle.parentNode.removeChild(favHandle);}
     }
     var pills=document.querySelectorAll('.sby-stasiun-card[data-code]');
     for(var j=0;j<pills.length;j++){
@@ -10022,6 +10031,7 @@ function clearCardClickReveal(){
 }
 function enforceCardLock(){
   try{
+    if(typeof favDrag!=='undefined'&&favDrag)return;
     bindCardLock();
     var code=currentStation();
     if(!code||code==='ALL'){
@@ -10133,6 +10143,7 @@ function regionSwipeGo(dir){
   }catch(e){}
 }
 function regionSwipeStart(x,y,el){
+  if(el&&el.closest&&el.closest('.sby-fav-drag-handle')){regionSwipeActive=false;return;}
   if(regionSwipeSheetOpen()||!regionSwipeInPilih(el)||!(window.__sbySectionSettled&&window.__sbySectionSettled('pilih-stasiun'))){
     regionSwipeActive=false;
     return;
@@ -10322,10 +10333,140 @@ function favPressClear(){
   if(favPress&&favPress.card){try{favPress.card.classList.remove('sby-fav-pressing');}catch(e){}}
   favPress=null;
 }
+var favDrag=null;
+function favDragCards(order){
+  var map={};
+  var cards=document.querySelectorAll('#pilih-stasiun button.station-card');
+  for(var i=0;i<cards.length;i++){
+    var code=(cards[i].getAttribute('data-code')||'').trim().toUpperCase();
+    if(code)map[code]=cards[i];
+  }
+  var out=[];
+  for(var j=0;j<order.length;j++){if(map[order[j]])out.push(map[order[j]]);}
+  return out;
+}
+function favDragPreview(order){
+  var cards=document.querySelectorAll('#pilih-stasiun button.station-card');
+  for(var i=0;i<cards.length;i++){
+    var idx=order.indexOf((cards[i].getAttribute('data-code')||'').trim().toUpperCase());
+    if(idx!==-1)cards[i].style.setProperty('--sby-fav-order',idx);
+  }
+  var pills=document.querySelectorAll('.sby-stasiun-card[data-code]');
+  for(var j=0;j<pills.length;j++){
+    var pillIdx=order.indexOf(pills[j].getAttribute('data-code'));
+    if(pillIdx!==-1)pills[j].style.setProperty('--sby-fav-order',pillIdx);
+  }
+}
+function favDragSlotRects(){
+  var cards=favDragCards(favDrag.order);
+  var rects=[];
+  var oldTransform=favDrag.card.style.transform;
+  if(oldTransform)favDrag.card.style.transform='';
+  for(var i=0;i<cards.length;i++)rects.push(cards[i].getBoundingClientRect());
+  if(oldTransform)favDrag.card.style.transform=oldTransform;
+  return rects;
+}
+function favDragUpdate(x,y){
+  if(!favDrag)return;
+  favDrag.x=x;
+  favDrag.y=y;
+  var rects=favDragSlotRects();
+  var from=favDrag.order.indexOf(favDrag.code);
+  var cx=x-favDrag.grabDX+favDrag.width/2;
+  var cy=y-favDrag.grabDY+favDrag.height/2;
+  var target=from;
+  var best=Infinity;
+  for(var i=0;i<rects.length;i++){
+    var dx=cx-(rects[i].left+rects[i].width/2);
+    var dy=cy-(rects[i].top+rects[i].height/2);
+    var dist=dx*dx+dy*dy;
+    if(dist<best){best=dist;target=i;}
+  }
+  if(target!==from){
+    favDrag.order.splice(from,1);
+    favDrag.order.splice(target,0,favDrag.code);
+    favDrag.moved=true;
+    favDragPreview(favDrag.order);
+    rects=favDragSlotRects();
+  }
+  var slot=rects[favDrag.order.indexOf(favDrag.code)];
+  if(slot){
+    var tx=x-favDrag.grabDX-slot.left;
+    var ty=y-favDrag.grabDY-slot.top;
+    favDrag.card.style.transform='translate('+tx+'px,'+ty+'px)';
+  }
+}
+function favDragAutoScroll(){
+  if(!favDrag||!favDrag.sc)return;
+  var r=favDrag.sc.getBoundingClientRect();
+  var dy=0;
+  if(favDrag.y<r.top+44)dy=-10;
+  else if(favDrag.y>r.bottom-44)dy=10;
+  if(dy){
+    var before=favDrag.sc.scrollTop;
+    favDrag.sc.scrollTop=before+dy;
+    if(favDrag.sc.scrollTop!==before)favDragUpdate(favDrag.x,favDrag.y);
+  }
+}
+function favDragEnd(commit){
+  if(!favDrag)return;
+  var drag=favDrag;
+  favDrag=null;
+  if(drag.timer)clearInterval(drag.timer);
+  drag.card.classList.remove('sby-fav-dragging');
+  drag.card.style.transform='';
+  favSuppressCode=drag.code;
+  favSuppressUntil=Date.now()+700;
+  if(commit&&drag.moved&&window.__sbyFavoritesSetOrder)window.__sbyFavoritesSetOrder(drag.order);
+  if(drag.moved&&drag.sc&&Math.abs(drag.sc.scrollTop-drag.startScrollTop)>2&&typeof releaseCardLockManual==='function')releaseCardLockManual();
+  stampCards();
+  updatePill();
+  nudgeIndicator();
+}
+document.addEventListener('pointerdown',function(e){
+  try{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    if(favDrag)return;
+    var handle=e.target&&e.target.closest?e.target.closest('.sby-fav-drag-handle'):null;
+    if(!handle)return;
+    if((window.__sbyRegionCurrent?window.__sbyRegionCurrent():null)!=='favorit')return;
+    var card=handle.closest('#pilih-stasiun button.station-card');
+    if(!card)return;
+    stampCards();
+    var code=(card.getAttribute('data-code')||'').trim().toUpperCase();
+    var order=window.__sbyFavorites?window.__sbyFavorites():[];
+    if(order.indexOf(code)===-1||order.length<2)return;
+    var rect=card.getBoundingClientRect();
+    var dragSc=card.closest?card.closest('.station-chain-scroll'):null;
+    favDrag={id:e.pointerId,code:code,card:card,order:order.slice(),x:e.clientX,y:e.clientY,grabDX:e.clientX-rect.left,grabDY:e.clientY-rect.top,width:rect.width,height:rect.height,moved:false,sc:dragSc,startScrollTop:dragSc?dragSc.scrollTop:0,timer:0};
+    card.classList.add('sby-fav-dragging');
+    favDrag.timer=setInterval(favDragAutoScroll,30);
+    try{handle.setPointerCapture(e.pointerId);}catch(err){}
+    e.preventDefault();
+    e.stopPropagation();
+  }catch(err){}
+},true);
+document.addEventListener('pointermove',function(e){
+  if(!favDrag||e.pointerId!==favDrag.id)return;
+  e.preventDefault();
+  e.stopPropagation();
+  favDragUpdate(e.clientX,e.clientY);
+},{passive:false,capture:true});
+document.addEventListener('pointerup',function(e){
+  if(!favDrag||e.pointerId!==favDrag.id)return;
+  e.preventDefault();
+  e.stopPropagation();
+  favDragEnd(true);
+},{capture:true});
+document.addEventListener('pointercancel',function(e){
+  if(!favDrag||e.pointerId!==favDrag.id)return;
+  favDragEnd(false);
+},{passive:true,capture:true});
 document.addEventListener('pointerdown',function(e){
   try{
     if(e.pointerType==='mouse'&&e.button!==0)return;
     if(favPress)return;
+    if(e.target&&e.target.closest&&e.target.closest('.sby-fav-drag-handle'))return;
     var card=e.target&&e.target.closest?e.target.closest('#pilih-stasiun button.station-card'):null;
     if(!card)return;
     stampCards();
@@ -10380,7 +10521,7 @@ document.addEventListener('pointercancel',function(e){
 window.addEventListener('contextmenu',function(e){
   try{
     var card=e.target&&e.target.closest?e.target.closest('#pilih-stasiun button.station-card'):null;
-    if(card&&(favPress||Date.now()<favSuppressUntil)){e.preventDefault();e.stopPropagation();}
+    if(card&&(favPress||Date.now()<favSuppressUntil||(e.target&&e.target.closest&&e.target.closest('.sby-fav-drag-handle')))){e.preventDefault();e.stopPropagation();}
   }catch(err){}
 },true);
 var favStampScheduled=false;
@@ -10392,6 +10533,7 @@ function favStampNeeded(){
       var code=(cards[i].getAttribute('data-code')||'').trim().toUpperCase();
       if(!code)return true;
       if(cards[i].classList.contains('sby-is-favorite')!==(favs.indexOf(code)!==-1))return true;
+    if(!!cards[i].querySelector('.sby-fav-drag-handle')!==(favs.indexOf(code)!==-1))return true;
     }
     var pills=document.querySelectorAll('.sby-stasiun-card[data-code]');
     for(var j=0;j<pills.length;j++){
