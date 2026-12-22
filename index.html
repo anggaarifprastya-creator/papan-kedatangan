@@ -86,7 +86,7 @@ html[data-theme="dark"] .sby-region-handle{background:#334155}
 .sby-region-x{flex:0 0 auto;width:32px;height:32px;border:none;border-radius:999px;background:#F1F5F9;color:var(--text,#0F172A);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 html[data-theme="dark"] .sby-region-x{background:#1E293B}
 .sby-region-options{display:flex;flex-direction:column;gap:4px;max-height:min(52dvh,520px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding-right:2px}
-.sby-region-option{width:100%;display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid transparent;border-radius:12px;background:var(--surface,#FFFFFF);color:var(--text,#0F172A);font-family:inherit;text-align:left;cursor:pointer;box-sizing:border-box}
+.sby-region-option{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;width:100%;display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid transparent;border-radius:12px;background:var(--surface,#FFFFFF);color:var(--text,#0F172A);font-family:inherit;text-align:left;cursor:pointer;box-sizing:border-box}
 .sby-region-option-name{font-size:15px;font-weight:500}
 .sby-region-option-count{margin-left:auto;font-size:12px;color:var(--muted,#64748B);white-space:nowrap}
 .sby-region-check{flex:0 0 auto;width:22px;height:22px;border-radius:999px;border:1.5px solid var(--line-strong,#CBD5E1);display:inline-flex;align-items:center;justify-content:center;color:transparent}
@@ -141,6 +141,7 @@ window.__sbyRegions=REGIONS;
 window.__sbyFavorites=function(){return favorites.slice();};
 window.__sbyFavoriteHas=function(code){return favorites.indexOf(String(code||'').trim().toUpperCase())!==-1;};
 window.__sbyFavoriteToggle=function(code){code=String(code||'').trim().toUpperCase();if(order.indexOf(code)===-1)return null;var ix=favorites.indexOf(code);var added=ix===-1;if(added){favorites.push(code);}else{favorites.splice(ix,1);}try{localStorage.setItem(FAV_KEY,JSON.stringify(favorites));}catch(e){}syncFavRegion();return {code:code,added:added,favorites:favorites.slice()};};
+window.__sbyFavoritesReset=function(){favorites=[];try{localStorage.setItem(FAV_KEY,'[]');}catch(e){}syncFavRegion();return [];};
 window.__sbyRegionBeforeFavorit=function(){return prevLoaded?prevRegion:null;};
 window.__sbyRegionCurrent=function(){return current;};
 window.__sbyRegionList=function(){var r=regionById(current);return r?r.codes.slice():order.slice();};
@@ -9772,6 +9773,9 @@ try{ window.__sbySectionSettled=function(id){ try{ var sec=document.getElementBy
 (function(){try{
 var REGIONS=window.__sbyRegions||[];
 var pending=null;
+var favDeletePending=false;
+var favOptionPress=null;
+var favOptionSuppressUntil=0;
 var overlay=null;
 var savedOverflow='';
 var regionBlockOrig=null;
@@ -10433,7 +10437,7 @@ function paintOptions(){
     opts[i].setAttribute('aria-checked',on?'true':'false');
   }
   var save=overlay.querySelector('.sby-region-save');
-  if(save)save.classList.toggle('is-disabled',!pending);
+  if(save)save.classList.toggle('is-disabled',!pending&&!favDeletePending);
 }
 function buildSheet(){
   if(overlay)return overlay;
@@ -10501,15 +10505,63 @@ function buildSheet(){
   for(var i=0;i<opts.length;i++){
     (function(btn){
       btn.addEventListener('click',function(){
+        if(btn.getAttribute('data-region')==='favorit'&&Date.now()<favOptionSuppressUntil)return;
         pending=btn.getAttribute('data-region');
         paintOptions();
       });
+      if(btn.getAttribute('data-region')==='favorit'){
+        btn.addEventListener('pointerdown',function(e){
+          if(e.button!==undefined&&e.button!==0)return;
+          if(favOptionPress)return;
+          favOptionPress={id:e.pointerId,x:e.clientX,y:e.clientY,timer:0};
+          favOptionPress.timer=setTimeout(function(){
+            if(!favOptionPress)return;
+            favOptionPress=null;
+            favDeletePending=true;
+            favOptionSuppressUntil=Date.now()+900;
+            if(pending==='favorit')pending=null;
+            btn.style.display='none';
+            paintOptions();
+          },500);
+        });
+        btn.addEventListener('pointermove',function(e){
+          if(!favOptionPress||e.pointerId!==favOptionPress.id)return;
+          if(Math.abs(e.clientX-favOptionPress.x)>10||Math.abs(e.clientY-favOptionPress.y)>10){clearTimeout(favOptionPress.timer);favOptionPress=null;}
+        });
+        var favOptionPressEnd=function(e){
+          if(favOptionPress&&e.pointerId===favOptionPress.id){clearTimeout(favOptionPress.timer);favOptionPress=null;}
+        };
+        btn.addEventListener('pointerup',favOptionPressEnd);
+        btn.addEventListener('pointercancel',favOptionPressEnd);
+        btn.addEventListener('contextmenu',function(e){e.preventDefault();});
+      }
     })(opts[i]);
   }
   overlay.querySelector('.sby-region-save').addEventListener('click',function(){
-    if(!pending)return;
+    if(!pending&&!favDeletePending)return;
     var id=pending;
-    applyRegion(id,true);
+    var deleteFav=favDeletePending;
+    favDeletePending=false;
+    if(deleteFav){
+      var activeRegion=window.__sbyRegionCurrent?window.__sbyRegionCurrent():null;
+      var cur=currentStation();
+      if(window.__sbyFavoritesReset)window.__sbyFavoritesReset();
+      stampCards();
+      if(id){
+        applyRegion(id,true);
+      }else if(activeRegion==='favorit'){
+        var prev=window.__sbyRegionBeforeFavorit?window.__sbyRegionBeforeFavorit():null;
+        var prevObj=prev?regionById(prev):null;
+        var target=(prevObj&&cur&&cur!=='ALL'&&prevObj.codes.indexOf(cur)!==-1)?prev:null;
+        applyRegion(target,true);
+      }else{
+        updatePill();
+        nudgeIndicator();
+      }
+      showFavToast('Semua Favorit berhasil dihapus');
+    }else{
+      applyRegion(id,true);
+    }
     requestAnimationFrame(function(){requestAnimationFrame(function(){closeSheet();});});
   });
   overlay.querySelector('.sby-region-reset').addEventListener('click',function(){
@@ -10522,6 +10574,8 @@ function buildSheet(){
   return overlay;
 }
 function openSheet(){
+  favDeletePending=false;
+  if(favOptionPress){clearTimeout(favOptionPress.timer);favOptionPress=null;}
   if(overlay&&overlay.parentNode)overlay.parentNode.removeChild(overlay);
   overlay=null;
   buildSheet();
@@ -10535,6 +10589,8 @@ function openSheet(){
 }
 function closeSheet(){
   if(!overlay)return;
+  favDeletePending=false;
+  if(favOptionPress){clearTimeout(favOptionPress.timer);favOptionPress=null;}
   overlay.classList.remove('is-open');
   document.documentElement.style.overflow=savedOverflow;
 }
