@@ -3220,22 +3220,25 @@ try{
       lines.push('*Jadwal Kedatangan Kereta Api*');
     }else{
       var regionLabel = '';
+      var regionId = '';
       try{
         if(getCopySelectedStation() === 'ALL' && window.__sbyRegionCurrent && window.__sbyRegions){
-          var regionId = window.__sbyRegionCurrent();
-          for(var ri = 0; ri < window.__sbyRegions.length; ri++){
-            if(window.__sbyRegions[ri].id === regionId){
-              regionLabel = window.__sbyRegions[ri].label;
-              break;
+          regionId = window.__sbyRegionCurrent();
+          if(regionId !== 'favorit'){
+            for(var ri = 0; ri < window.__sbyRegions.length; ri++){
+              if(window.__sbyRegions[ri].id === regionId){
+                regionLabel = window.__sbyRegions[ri].label;
+                break;
+              }
             }
           }
         }
       }catch(e){}
-      lines.push(regionLabel ? '*Daftar Kedatangan Kereta Api ' + regionLabel + '*' : '*Daftar Kedatangan Kereta Api Jawa Timur*');
+      lines.push(regionId === 'favorit' ? '*Daftar Kedatangan Kereta Api*' : (regionLabel ? '*Daftar Kedatangan Kereta Api ' + regionLabel + '*' : '*Daftar Kedatangan Kereta Api Jawa Timur*'));
     }
     lines.push('_UPDATE: ' + footerUpdateStr() + '_');
     lines.push('');
-    lines.push(ordered.length + ' Stasiun — ' + rows.length + ' Kedatangan');
+    lines.push(ordered.length + ' *Stasiun* — ' + rows.length + ' *Kedatangan*');
     lines.push('');
     var footer = [];
     var footerSeen = {};
@@ -3250,7 +3253,18 @@ try{
           footerSeen[info.code] = true;
           footer.push(info);
         }
-        lines.push(r.time + ' - ' + shortTrainName(r.name) + ' (' + oc + ')');
+        var dispName = shortTrainName(r.name);
+        var isGrayName = false;
+        try{ isGrayName = !!(window.__isDekatAsal && window.__isDekatAsal((r.route || '').split('→')[0], r.station, r.name, r.no)); }catch(e){}
+        var nameOut = dispName;
+        if(!isGrayName){
+          if(dispName.slice(-10) === 'Fakultatif'){
+            nameOut = '*' + dispName.slice(0, -10).replace(/\s+$/, '') + '* Fakultatif';
+          }else{
+            nameOut = '*' + dispName + '*';
+          }
+        }
+        lines.push(r.time + ' - ' + nameOut + ' (' + oc + ')');
       });
     });
     if(footer.length){
@@ -3266,7 +3280,8 @@ try{
     }
     lines.push('');
     lines.push('Sumber:');
-    lines.push('Diekstrak dari PDF GAPEKA 2026 resmi DJKA');
+    lines.push('Diekstrak dan disusun otomatis dari PDF GAPEKA 2026 resmi DJKA oleh Angga Arif Prastya');
+    lines.push('');
     lines.push('https://djka.kemenhub.go.id/uploads/202611/KP%20DJKA%20116%20TAHUN%202026%20GAPEKA%20JAWA.pdf');
     return lines.join('\n') + '\n';
   }
