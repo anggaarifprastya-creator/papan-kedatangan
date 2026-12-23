@@ -55,7 +55,7 @@ html[data-sby-region="favorit"] .station-card.sby-is-favorite,html[data-sby-regi
 html body .station-card.sby-is-favorite .station-code::after{content:"";display:inline-block;width:15px;height:15px;margin-left:7px;margin-top:3px;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon fill='%23F59E0B' points='12 2.5 15.1 8.3 21.5 9.3 16.9 14.1 18 21 12 17.8 6 21 7.1 14.1 2.5 9.3 8.9 8.3'/%3E%3C/svg%3E") center/contain no-repeat}
 
 html body .station-card .sby-fav-drag-handle{display:none;position:absolute;right:0;bottom:0;width:38px;height:38px;border-radius:12px;touch-action:none;cursor:grab;-webkit-touch-callout:none;background-image:radial-gradient(circle at 15px 15px,#94A3B8 1.8px,transparent 1.9px),radial-gradient(circle at 23px 15px,#94A3B8 1.8px,transparent 1.9px),radial-gradient(circle at 15px 23px,#94A3B8 1.8px,transparent 1.9px),radial-gradient(circle at 23px 23px,#94A3B8 1.8px,transparent 1.9px);background-repeat:no-repeat;opacity:.55}
-html[data-sby-region="favorit"] body .station-card.sby-is-favorite .sby-fav-drag-handle{display:block}
+html[data-sby-region="favorit"].sby-fav-sort-mode body .station-card.sby-is-favorite .sby-fav-drag-handle{display:block}
 html.dark body .station-card .sby-fav-drag-handle,html[data-theme="dark"] body .station-card .sby-fav-drag-handle{opacity:.8}
 html body .station-card.sby-fav-dragging{opacity:.82;z-index:6;transition:none;background:var(--surface,#FFFFFF);border-radius:14px;box-shadow:0 14px 30px rgba(15,23,42,.18);cursor:grabbing}
 html body .station-card.sby-fav-dragging .sby-fav-drag-handle{cursor:grabbing;opacity:.95}
@@ -11031,6 +11031,77 @@ if(!insertLink()&&window.MutationObserver){
   var observer=new MutationObserver(function(){if(insertLink())observer.disconnect();});
   observer.observe(document.documentElement,{childList:true,subtree:true});
 }
+})();
+</script>
+<script>
+(function(){
+try{
+var press=null;
+var suppressClick=false;
+function isFavorit(){return document.documentElement.getAttribute('data-sby-region')==='favorit';}
+function sortOff(){document.documentElement.classList.remove('sby-fav-sort-mode');}
+function pressClear(){if(press&&press.timer)clearTimeout(press.timer);press=null;}
+document.addEventListener('pointerdown',function(e){
+try{
+if(e.pointerType==='mouse'&&e.button!==0)return;
+if(!isFavorit())return;
+var btn=e.target&&e.target.closest?e.target.closest('#sby-region-btn'):null;
+if(!btn)return;
+pressClear();
+press={id:e.pointerId,x:e.clientX,y:e.clientY,fired:false,timer:0};
+press.timer=setTimeout(function(){
+if(!press||!isFavorit())return;
+press.fired=true;
+document.documentElement.classList.toggle('sby-fav-sort-mode');
+},500);
+}catch(err){}
+},true);
+document.addEventListener('pointermove',function(e){
+try{if(press&&e.pointerId===press.id&&!press.fired&&(Math.abs(e.clientX-press.x)>10||Math.abs(e.clientY-press.y)>10))pressClear();}catch(err){}
+},{passive:true,capture:true});
+function pressEnd(e){
+try{
+if(!press||e.pointerId!==press.id)return;
+var fired=press.fired;
+pressClear();
+if(fired){
+suppressClick=true;
+setTimeout(function(){suppressClick=false;},900);
+e.preventDefault();
+e.stopPropagation();
+}
+}catch(err){}
+}
+document.addEventListener('pointerup',pressEnd,true);
+document.addEventListener('pointercancel',pressEnd,true);
+document.addEventListener('click',function(e){
+try{
+if(!suppressClick)return;
+var btn=e.target&&e.target.closest?e.target.closest('#sby-region-btn'):null;
+if(!btn)return;
+suppressClick=false;
+e.preventDefault();
+e.stopPropagation();
+}catch(err){}
+},true);
+document.addEventListener('contextmenu',function(e){
+try{
+if(!isFavorit())return;
+var btn=e.target&&e.target.closest?e.target.closest('#sby-region-btn'):null;
+if(btn)e.preventDefault();
+}catch(err){}
+},true);
+try{
+new MutationObserver(function(){if(!isFavorit())sortOff();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-sby-region']});
+}catch(err){}
+window.addEventListener('scroll',function(){
+try{
+if(!document.documentElement.classList.contains('sby-fav-sort-mode'))return;
+var papan=document.getElementById('papan-kedatangan');
+if(papan&&papan.getBoundingClientRect().top<=96)sortOff();
+}catch(err){}
+},{passive:true});
+}catch(err){}
 })();
 </script>
 </body>
