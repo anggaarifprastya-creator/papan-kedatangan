@@ -4146,28 +4146,148 @@ function showRefreshToast(){
      setCollapsed(true, false);
    }
 
-  function initFabCloseOnOtherButton(){
-    if(window.__sbyFabCloseOnOtherBound) return;
-    window.__sbyFabCloseOnOtherBound = true;
-    document.addEventListener('click', function(ev){
+  function initFabAutoClose(){
+    if(window.__sbyFabAutoCloseBound) return;
+    window.__sbyFabAutoCloseBound = true;
+    var pendingReturnClose=false;
+    var blurClosed=false;
+    var returnScheduled=false;
+    var returnToken=0;
+    function isOpen(){
+      var group=document.getElementById('fab-actions-group');
+      return !!(group&&!group.classList.contains('is-collapsed'));
+    }
+    function closeFab(){
+      if(!isOpen()) return false;
+      setCollapsed(true, true);
+      return true;
+    }
+    function reopenInstant(){
+      var group=document.getElementById('fab-actions-group');
+      if(!group||isOpen()) return;
+      var els=[group];
+      var btns=group.querySelectorAll('button');
+      for(var i=0;i<btns.length;i++) els.push(btns[i]);
+      var themeBtns=document.querySelectorAll('.theme-toggle-floating');
+      for(var j=0;j<themeBtns.length;j++) els.push(themeBtns[j]);
+      var saved=[];
+      for(var k=0;k<els.length;k++){
+        saved.push(els[k].style.transition);
+        els[k].style.transition='none';
+      }
+      setCollapsed(false, false);
+      void group.offsetWidth;
+      for(var m=0;m<els.length;m++) els[m].style.transition=saved[m];
+    }
+    function cancelPending(){
+      pendingReturnClose=false;
+      blurClosed=false;
+      returnScheduled=false;
+      returnToken++;
+    }
+    function scheduleReturnClose(){
+      if(!pendingReturnClose||returnScheduled||document.hidden||!document.hasFocus()) return;
+      returnScheduled=true;
+      var token=++returnToken;
+      if(!isOpen()) reopenInstant();
+      var framesDone=false;
+      var delayDone=false;
+      function maybeClose(){
+        if(token!==returnToken||!framesDone||!delayDone) return;
+        returnScheduled=false;
+        if(document.hidden||!document.hasFocus()) return;
+        pendingReturnClose=false;
+        blurClosed=false;
+        closeFab();
+      }
+      requestAnimationFrame(function(){
+        if(token!==returnToken) return;
+        requestAnimationFrame(function(){
+          if(token!==returnToken) return;
+          framesDone=true;
+          maybeClose();
+        });
+      });
+      setTimeout(function(){
+        if(token!==returnToken) return;
+        delayDone=true;
+        maybeClose();
+      },220);
+    }
+    function markHidden(){
+      if(isOpen()||blurClosed) pendingReturnClose=true;
+      returnScheduled=false;
+      returnToken++;
+    }
+    function isFabArea(t){
+      return !!(t&&t.closest&&(t.closest('#floating-actions')||t.closest('.theme-toggle-floating')));
+    }
+    document.addEventListener('pointerdown', function(ev){
       try{
-        var group=document.getElementById('fab-actions-group');
-        if(!group||group.classList.contains('is-collapsed')) return;
-        var t=ev.target;
-        if(!t||!t.closest) return;
-        if(t.closest('#floating-actions')) return;
-        if(t.closest('.theme-toggle-floating')) return;
-        var btn=t.closest('button, [role="button"], a, input[type="button"], input[type="submit"], input[type="reset"]');
-        if(!btn) return;
-        if(btn.closest('#fab-actions-group')) return;
-        if(btn.closest('.theme-toggle-floating')) return;
-        if(btn.classList&&btn.classList.contains('theme-toggle-floating')) return;
-        if(btn.id==='btn-fab-toggle') return;
-        setCollapsed(true, true);
+        if(ev.pointerType==='mouse'&&ev.button!==0) return;
+        if(isFabArea(ev.target)){ cancelPending(); return; }
+        cancelPending();
+        closeFab();
       }catch(e){}
     }, true);
+    document.addEventListener('click', function(ev){
+      try{
+        if(isFabArea(ev.target)){ cancelPending(); return; }
+        cancelPending();
+        closeFab();
+      }catch(e){}
+    }, true);
+    document.addEventListener('transitionend', function(ev){
+      try{
+        if(ev.propertyName!=='opacity'||document.hidden||pendingReturnClose) return;
+        var group=document.getElementById('fab-actions-group');
+        if(group&&!isOpen()&&(ev.target===group||group.contains(ev.target))) blurClosed=false;
+      }catch(e){}
+    }, true);
+    document.addEventListener('transitioncancel', function(ev){
+      try{
+        if(ev.propertyName!=='opacity'||!blurClosed) return;
+        var group=document.getElementById('fab-actions-group');
+        if(group&&!isOpen()&&(ev.target===group||group.contains(ev.target))) pendingReturnClose=true;
+      }catch(e){}
+    }, true);
+    document.addEventListener('visibilitychange', function(){
+      try{
+        if(document.hidden) markHidden();
+        else scheduleReturnClose();
+      }catch(e){}
+    });
+    window.addEventListener('pagehide', function(){
+      try{ markHidden(); }catch(e){}
+    });
+    window.addEventListener('pageshow', function(){
+      try{ scheduleReturnClose(); }catch(e){}
+    });
+    document.addEventListener('freeze', function(){
+      try{ markHidden(); }catch(e){}
+    });
+    document.addEventListener('resume', function(){
+      try{ scheduleReturnClose(); }catch(e){}
+    });
+    window.addEventListener('blur', function(){
+      try{
+        if(document.hidden){ markHidden(); return; }
+        if(isOpen()){
+          pendingReturnClose=false;
+          returnScheduled=false;
+          returnToken++;
+          blurClosed=true;
+          closeFab();
+        }
+      }catch(e){}
+    });
+    window.addEventListener('focus', function(){
+      try{
+        scheduleReturnClose();
+        if(!pendingReturnClose) blurClosed=false;
+      }catch(e){}
+    });
   }
-
   ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange'].forEach(function(ev){
     document.addEventListener(ev, function(){
       updateFullscreenUI();
@@ -4192,7 +4312,7 @@ function showRefreshToast(){
     try{ if(!window.__sbyPWAListenerBound){ window.__sbyPWAListenerBound = true; ['(display-mode: standalone)','(display-mode: minimal-ui)'].forEach(function(q){ try{ var m = window.matchMedia(q); if(m && m.addEventListener) m.addEventListener('change', syncPWAExit); else if(m && m.addListener) m.addListener(syncPWAExit); }catch(e2){} }); } }catch(e2){}
     updateFullscreenUI();
      initCollapse();
-     initFabCloseOnOtherButton();
+     initFabAutoClose();
      initClockFloatWatcher();
     syncClockFloat();
     
@@ -11076,12 +11196,15 @@ document.addEventListener('pointerup',pressEnd,true);
 document.addEventListener('pointercancel',pressEnd,true);
 document.addEventListener('click',function(e){
 try{
-if(!suppressClick)return;
 var btn=e.target&&e.target.closest?e.target.closest('#sby-region-btn'):null;
 if(!btn)return;
+if(suppressClick){
 suppressClick=false;
 e.preventDefault();
 e.stopPropagation();
+return;
+}
+sortOff();
 }catch(err){}
 },true);
 document.addEventListener('contextmenu',function(e){
@@ -11097,10 +11220,17 @@ new MutationObserver(function(){if(!isFavorit())sortOff();}).observe(document.do
 window.addEventListener('scroll',function(){
 try{
 if(!document.documentElement.classList.contains('sby-fav-sort-mode'))return;
+if((window.scrollY||0)<=48){sortOff();return;}
 var papan=document.getElementById('papan-kedatangan');
 if(papan&&papan.getBoundingClientRect().top<=64)sortOff();
 }catch(err){}
 },{passive:true});
+document.addEventListener('visibilitychange',function(){
+try{if(document.hidden){pressClear();sortOff();}}catch(err){}
+});
+window.addEventListener('blur',function(){
+try{pressClear();sortOff();}catch(err){}
+});
 }catch(err){}
 })();
 </script>
