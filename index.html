@@ -4190,29 +4190,20 @@ function showRefreshToast(){
       returnScheduled=true;
       var token=++returnToken;
       if(!isOpen()) reopenInstant();
-      var framesDone=false;
-      var delayDone=false;
-      function maybeClose(){
-        if(token!==returnToken||!framesDone||!delayDone) return;
-        returnScheduled=false;
-        if(document.hidden||!document.hasFocus()) return;
-        pendingReturnClose=false;
-        blurClosed=false;
-        closeFab();
-      }
       requestAnimationFrame(function(){
         if(token!==returnToken) return;
         requestAnimationFrame(function(){
           if(token!==returnToken) return;
-          framesDone=true;
-          maybeClose();
+          setTimeout(function(){
+            if(token!==returnToken) return;
+            returnScheduled=false;
+            if(document.hidden||!document.hasFocus()) return;
+            pendingReturnClose=false;
+            blurClosed=false;
+            closeFab();
+          },200);
         });
       });
-      setTimeout(function(){
-        if(token!==returnToken) return;
-        delayDone=true;
-        maybeClose();
-      },220);
     }
     function markHidden(){
       if(isOpen()||blurClosed) pendingReturnClose=true;
@@ -11158,15 +11149,27 @@ if(!insertLink()&&window.MutationObserver){
 try{
 var press=null;
 var suppressClick=false;
+var offPresses={};
 function isFavorit(){return document.documentElement.getAttribute('data-sby-region')==='favorit';}
+function sortActive(){return document.documentElement.classList.contains('sby-fav-sort-mode');}
 function sortOff(){document.documentElement.classList.remove('sby-fav-sort-mode');}
+function isHandle(t){return !!(t&&t.closest&&t.closest('.sby-fav-drag-handle'));}
 function pressClear(){if(press&&press.timer)clearTimeout(press.timer);press=null;}
+function offPressClear(id){var p=offPresses[id];if(p&&p.timer)clearTimeout(p.timer);delete offPresses[id];}
 document.addEventListener('pointerdown',function(e){
 try{
 if(e.pointerType==='mouse'&&e.button!==0)return;
-if(!isFavorit())return;
+if(isHandle(e.target))return;
 var btn=e.target&&e.target.closest?e.target.closest('#sby-region-btn'):null;
-if(!btn)return;
+if(!btn){
+if(!sortActive())return;
+offPressClear(e.pointerId);
+var offPress={x:e.clientX,y:e.clientY,timer:0};
+offPresses[e.pointerId]=offPress;
+offPress.timer=setTimeout(function(){offPressClear(e.pointerId);sortOff();},500);
+return;
+}
+if(!isFavorit())return;
 pressClear();
 press={id:e.pointerId,x:e.clientX,y:e.clientY,fired:false,timer:0};
 press.timer=setTimeout(function(){
@@ -11177,10 +11180,15 @@ document.documentElement.classList.toggle('sby-fav-sort-mode');
 }catch(err){}
 },true);
 document.addEventListener('pointermove',function(e){
-try{if(press&&e.pointerId===press.id&&!press.fired&&(Math.abs(e.clientX-press.x)>10||Math.abs(e.clientY-press.y)>10))pressClear();}catch(err){}
+try{
+if(press&&e.pointerId===press.id&&!press.fired&&(Math.abs(e.clientX-press.x)>10||Math.abs(e.clientY-press.y)>10))pressClear();
+var offPress=offPresses[e.pointerId];
+if(offPress&&(Math.abs(e.clientX-offPress.x)>10||Math.abs(e.clientY-offPress.y)>10))offPressClear(e.pointerId);
+}catch(err){}
 },{passive:true,capture:true});
 function pressEnd(e){
 try{
+offPressClear(e.pointerId);
 if(!press||e.pointerId!==press.id)return;
 var fired=press.fired;
 pressClear();
@@ -11196,8 +11204,9 @@ document.addEventListener('pointerup',pressEnd,true);
 document.addEventListener('pointercancel',pressEnd,true);
 document.addEventListener('click',function(e){
 try{
+if(isHandle(e.target))return;
 var btn=e.target&&e.target.closest?e.target.closest('#sby-region-btn'):null;
-if(!btn)return;
+if(!btn){sortOff();return;}
 if(suppressClick){
 suppressClick=false;
 e.preventDefault();
@@ -11209,9 +11218,10 @@ sortOff();
 },true);
 document.addEventListener('contextmenu',function(e){
 try{
-if(!isFavorit())return;
+if(isHandle(e.target))return;
 var btn=e.target&&e.target.closest?e.target.closest('#sby-region-btn'):null;
-if(btn)e.preventDefault();
+if(btn){if(isFavorit())e.preventDefault();return;}
+if(sortActive()&&Object.keys(offPresses).length)sortOff();
 }catch(err){}
 },true);
 try{
