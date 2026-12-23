@@ -53,7 +53,7 @@ html[data-sby-region="favorit"] .station-card[data-code]:not(.sby-is-favorite),h
 html[data-sby-region="favorit"] .station-card.sby-is-favorite,html[data-sby-region="favorit"] .sby-stasiun-card.sby-is-favorite{order:var(--sby-fav-order,0)}
 #pilih-stasiun .station-card{-webkit-touch-callout:none}
 html body .station-card.sby-is-favorite .station-code::after{content:"";display:inline-block;width:15px;height:15px;margin-left:7px;margin-top:3px;vertical-align:top;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon fill='%23F59E0B' points='12 2.5 15.1 8.3 21.5 9.3 16.9 14.1 18 21 12 17.8 6 21 7.1 14.1 2.5 9.3 8.9 8.3'/%3E%3C/svg%3E") center/contain no-repeat}
-html body .station-card.sby-fav-pressing{background:rgba(245,158,11,.10)}
+
 html body .station-card .sby-fav-drag-handle{display:none;position:absolute;right:0;bottom:0;width:38px;height:38px;border-radius:12px;touch-action:none;cursor:grab;-webkit-touch-callout:none;background-image:radial-gradient(circle at 15px 15px,#94A3B8 1.8px,transparent 1.9px),radial-gradient(circle at 23px 15px,#94A3B8 1.8px,transparent 1.9px),radial-gradient(circle at 15px 23px,#94A3B8 1.8px,transparent 1.9px),radial-gradient(circle at 23px 23px,#94A3B8 1.8px,transparent 1.9px);background-repeat:no-repeat;opacity:.55}
 html[data-sby-region="favorit"] body .station-card.sby-is-favorite .sby-fav-drag-handle{display:block}
 html.dark body .station-card .sby-fav-drag-handle,html[data-theme="dark"] body .station-card .sby-fav-drag-handle{opacity:.8}
@@ -10345,7 +10345,7 @@ function favToggleDone(code,card){
 }
 function favPressClear(){
   if(favPress&&favPress.timer)clearTimeout(favPress.timer);
-  if(favPress&&favPress.card){try{favPress.card.classList.remove('sby-fav-pressing');}catch(e){}}
+  
   favPress=null;
 }
 var favDrag=null;
@@ -10492,12 +10492,12 @@ document.addEventListener('pointerdown',function(e){
     }
     if(!code||(window.__SBY_STATION_ORDER||[]).indexOf(code)===-1)return;
     favPress={id:e.pointerId,code:code,card:card,x:e.clientX,y:e.clientY,timer:0};
-    card.classList.add('sby-fav-pressing');
+    
     favPress.timer=setTimeout(function(){
       if(!favPress||favPress.code!==code)return;
       favSuppressCode=code;
       favSuppressUntil=Date.now()+900;
-      try{card.classList.remove('sby-fav-pressing');}catch(err){}
+      
       favToggleDone(code,card);
     },500);
   }catch(err){}
